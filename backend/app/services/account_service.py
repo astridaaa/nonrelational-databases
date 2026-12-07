@@ -1,7 +1,11 @@
 from datetime import datetime, timezone
 
+from fastapi import HTTPException
+
 from app.models.accounts import LoginRequest, RegisterRequest, UpdateMyProfileRequest
 from app.services import sample_data
+
+PROFILE_FIELDS_THAT_CAN_BE_EMPTY = ["player_username"]
 
 
 def register_user(request: RegisterRequest) -> dict:
@@ -29,9 +33,16 @@ def get_my_profile(current_user: dict) -> dict:
     return current_user
 
 
+def check_profile_changes_are_not_empty(changes: dict) -> None:
+    for field_name, new_value in changes.items():
+        if new_value is None and field_name not in PROFILE_FIELDS_THAT_CAN_BE_EMPTY:
+            raise HTTPException(status_code=400, detail=f"{field_name} cannot be empty")
+
+
 def update_my_profile(current_user: dict, request: UpdateMyProfileRequest) -> dict:
     updated_user = dict(current_user)
     changes = request.model_dump(exclude_unset=True)
+    check_profile_changes_are_not_empty(changes)
     for field_name, new_value in changes.items():
         updated_user[field_name] = new_value
     return updated_user

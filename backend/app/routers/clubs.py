@@ -135,7 +135,11 @@ def change_member_role(
 @router.delete(
     "/{club_id}/members/{user_id}",
     response_model=MessageResponse,
-    summary="Remove a member (owner and moderators)",
+    summary="Remove a member, or leave the club",
+    description=(
+        "The owner can remove anyone except themselves. A moderator can remove ordinary members only. "
+        "Any member or moderator can remove themselves to leave the club. The owner cannot leave and must delete the club instead."
+    ),
 )
 def remove_member(club_id: str, user_id: str, current_user: dict = Depends(get_current_user)):
     return club_service.remove_member(club_id, user_id, current_user)

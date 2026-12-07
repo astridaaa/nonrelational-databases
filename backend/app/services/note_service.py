@@ -1,5 +1,7 @@
 from datetime import datetime, timezone
 
+from fastapi import HTTPException
+
 from app.models.common import PageSettings
 from app.models.notes import CreateCommentRequest, CreateNoteRequest, UpdateNoteRequest
 from app.services import sample_data
@@ -27,9 +29,16 @@ def get_note(note_id: str) -> dict:
     return sample_data.build_sample_note(note_id, sample_data.SAMPLE_GAME_ID)
 
 
+def check_note_changes_are_not_empty(changes: dict) -> None:
+    for field_name, new_value in changes.items():
+        if new_value is None:
+            raise HTTPException(status_code=400, detail=f"{field_name} cannot be empty")
+
+
 def update_note(note_id: str, author: dict, request: UpdateNoteRequest) -> dict:
     note = sample_data.build_sample_note(note_id, sample_data.SAMPLE_GAME_ID)
     changes = request.model_dump(exclude_unset=True)
+    check_note_changes_are_not_empty(changes)
     for field_name, new_value in changes.items():
         note[field_name] = new_value
     return note

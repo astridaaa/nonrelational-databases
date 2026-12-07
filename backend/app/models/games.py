@@ -7,7 +7,7 @@ from app.models.common import PageInfo, Speed
 
 class GamePlayer(BaseModel):
     username: str
-    rating: int
+    rating: int | None
     rating_change: int | None
 
 
@@ -18,22 +18,23 @@ class GameAccuracy(BaseModel):
 
 class GameSummary(BaseModel):
     id: str
+    database_id: str
     white: GamePlayer
     black: GamePlayer
     result: str
-    speed: Speed
-    played_at: datetime
-    eco_code: str
-    opening_name: str
+    speed: Speed | None
+    played_at: datetime | None
+    eco_code: str | None
+    opening_name: str | None
     ply_count: int
 
 
 class GameDetail(GameSummary):
-    termination: str
-    time_control: str
+    termination: str | None
+    time_control: str | None
     moves: list[str]
     evaluations: list[int]
-    accuracy: GameAccuracy
+    accuracy: GameAccuracy | None
     view_count: int
 
 

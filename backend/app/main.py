@@ -1,15 +1,17 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.base import BaseHTTPMiddleware
 
-from app import settings
-from app.routers import accounts, clubs, friends, games, health, leaderboard, notes
+from app import settings, trace
+from app.routers import accounts, clubs, engine, friends, games, health, leaderboard, notes
 
 app = FastAPI(
     title=settings.APP_TITLE,
     version=settings.APP_VERSION,
-    description="Archive and study platform for chess games. Backed by MongoDB, Neo4j, Redis and Elasticsearch.",
+    description="Chess analysis and study platform. Backed by MongoDB, Neo4j, Redis, Elasticsearch and Stockfish.",
 )
 
+app.add_middleware(BaseHTTPMiddleware, dispatch=trace.add_trace_headers)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[settings.FRONTEND_ORIGIN],
@@ -26,6 +28,7 @@ all_routers = [
     friends.router,
     clubs.router,
     leaderboard.router,
+    engine.router,
 ]
 for router in all_routers:
     app.include_router(router, prefix=settings.API_PREFIX)
