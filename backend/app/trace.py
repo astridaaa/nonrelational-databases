@@ -3,8 +3,6 @@ from contextvars import ContextVar
 
 from fastapi import Request, Response
 
-MILLISECONDS_PER_SECOND = 1000
-
 current_trace: ContextVar[dict | None] = ContextVar("current_trace", default=None)
 
 
@@ -39,11 +37,15 @@ def build_database_trace_text(database_calls: dict) -> str:
     return "; ".join(parts)
 
 
+def get_elapsed_milliseconds(start_time: float) -> int:
+    return round((time.perf_counter() - start_time) * 1000)
+
+
 async def add_trace_headers(request: Request, call_next) -> Response:
     trace = start_trace()
     start_time = time.perf_counter()
     response = await call_next(request)
-    elapsed_milliseconds = round((time.perf_counter() - start_time) * MILLISECONDS_PER_SECOND)
+    elapsed_milliseconds = get_elapsed_milliseconds(start_time)
     response.headers["X-DB-Trace"] = build_database_trace_text(trace["database_calls"])
     if trace["cache_result"] is not None:
         response.headers["X-Cache"] = trace["cache_result"]

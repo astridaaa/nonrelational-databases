@@ -19,7 +19,3 @@ class PageInfo(BaseModel):
 
 class MessageResponse(BaseModel):
     message: str
-
-
-class HealthResponse(BaseModel):
-    status: str
