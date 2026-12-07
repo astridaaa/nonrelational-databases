@@ -1,0 +1,9 @@
+CLAUDE.md
+PROJECT_SPEC.md
+.claude/
+.env
+.DS_Store
+__pycache__/
+.venv/
+node_modules/
+dist/
