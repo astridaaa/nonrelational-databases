@@ -102,3 +102,57 @@ export function logout_user() {
 export function get_my_profile() {
   return send_request("GET", "/me");
 }
+
+function build_query(values) {
+  return new URLSearchParams(values).toString();
+}
+
+function build_id_path(prefix, id, suffix) {
+  return `${prefix}/${encodeURIComponent(id)}${suffix}`;
+}
+
+export function list_games(page, page_size) {
+  return send_request("GET", `/games?${build_query({ page: page, page_size: page_size })}`);
+}
+
+export function get_game(game_id) {
+  return send_request("GET", build_id_path("/games", game_id, ""));
+}
+
+export function get_engine_evaluation(fen) {
+  return send_request("GET", `/engine/evaluation?${build_query({ fen: fen })}`);
+}
+
+export function list_game_notes(game_id, page, page_size) {
+  const query = build_query({ page: page, page_size: page_size });
+  return send_request("GET", build_id_path("/games", game_id, `/notes?${query}`));
+}
+
+export function create_note(game_id, note) {
+  return send_request("POST", build_id_path("/games", game_id, "/notes"), note);
+}
+
+export function update_note(note_id, changes) {
+  return send_request("PATCH", build_id_path("/notes", note_id, ""), changes);
+}
+
+export function delete_note(note_id) {
+  return send_request("DELETE", build_id_path("/notes", note_id, ""));
+}
+
+export function list_comments(note_id, page, page_size) {
+  const query = build_query({ page: page, page_size: page_size });
+  return send_request("GET", build_id_path("/notes", note_id, `/comments?${query}`));
+}
+
+export function create_comment(note_id, text) {
+  return send_request("POST", build_id_path("/notes", note_id, "/comments"), { text: text });
+}
+
+export function like_note(note_id) {
+  return send_request("POST", build_id_path("/notes", note_id, "/like"));
+}
+
+export function unlike_note(note_id) {
+  return send_request("DELETE", build_id_path("/notes", note_id, "/like"));
+}

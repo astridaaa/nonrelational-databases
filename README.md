@@ -13,6 +13,8 @@ docker compose up -d --build
 
 To log in as a demo user, fill the demo data first (see below), then log in as `anna` with the password `chessgraph-demo`.
 
+The Games page lists the demo games; open one to replay it. On the game page the Left and Right arrow keys step through the moves, Home and End jump to the start and the end.
+
 ## Demo data
 
 Fill the databases with a small demo set (50 users, friendships, clubs, notes, comments, likes, 10 players and 8 famous games in the game database "Demo uploads"):
