@@ -218,7 +218,7 @@ def create_comment(note_id: str, author: dict, request: CreateCommentRequest, ba
         database.comments.insert_one(document)
         database.notes.update_one({"_id": note["_id"]}, {"$inc": {"comment_count": 1}})
     comment = build_comment(document)
-    background_tasks.add_task(record_event, "comment_create", author["id"], "comment", comment["id"])
+    background_tasks.add_task(record_event, "comment_create", author["id"], "note", note_id)
     return comment
 
 
