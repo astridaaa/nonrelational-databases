@@ -2,7 +2,6 @@ from datetime import datetime, timezone
 
 from app.models.common import PageSettings
 
-SAMPLE_TOKEN = "sample-token"
 SAMPLE_USER_ID = "6750a1f2c3d4e5f6a7b8c9d0"
 SAMPLE_FRIEND_ID = "6750a1f2c3d4e5f6a7b8c9d1"
 SAMPLE_OTHER_USER_ID = "6750a1f2c3d4e5f6a7b8c9d2"
@@ -23,30 +22,6 @@ def build_page(items: list, page_settings: PageSettings) -> dict:
         "page_size": page_settings.page_size,
         "total": len(items),
         "items": items,
-    }
-
-
-def build_sample_user() -> dict:
-    return {
-        "id": SAMPLE_USER_ID,
-        "username": "astrida",
-        "email": "astrida@example.com",
-        "display_name": "Astrida",
-        "birth_year": 2000,
-        "country": "LT",
-        "player_username": "DrNykterstein",
-        "default_comment_policy": "everyone",
-        "created_at": SAMPLE_TIME,
-    }
-
-
-def build_sample_public_user(user_id: str) -> dict:
-    return {
-        "id": user_id,
-        "username": "nika",
-        "display_name": "Nika",
-        "country": "LT",
-        "player_username": None,
     }
 
 

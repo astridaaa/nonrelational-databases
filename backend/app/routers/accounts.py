@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, BackgroundTasks, Depends
 
 from app.current_user import get_current_token, get_current_user
 from app.models.accounts import (
@@ -21,20 +21,20 @@ router = APIRouter(tags=["Accounts"])
     response_model=LoginResponse,
     status_code=201,
     summary="Create an account",
-    description="Creates a user in MongoDB and starts a session in Redis, so the new user is logged in at once.",
+    description="Creates a user in MongoDB and a `User` node in Neo4j (linked to the player if `player_username` is a known player), and starts a session in Redis, so the new user is logged in at once. Answers 409 if the username or email is taken.",
 )
-def register(request: RegisterRequest):
-    return account_service.register_user(request)
+def register(request: RegisterRequest, background_tasks: BackgroundTasks):
+    return account_service.register_user(request, background_tasks)
 
 
 @router.post(
     "/auth/login",
     response_model=LoginResponse,
     summary="Log in",
-    description="Checks the password and returns a session token. Send it as `Authorization: Bearer <token>`.",
+    description="Checks the password against the bcrypt hash in MongoDB and stores a 24 hour session in Redis. Send the token as `Authorization: Bearer <token>`. Answers 401 for a wrong username or password.",
 )
-def login(request: LoginRequest):
-    return account_service.log_in_user(request)
+def login(request: LoginRequest, background_tasks: BackgroundTasks):
+    return account_service.log_in_user(request, background_tasks)
 
 
 @router.post(
@@ -43,7 +43,7 @@ def login(request: LoginRequest):
     summary="Log out",
     description="Deletes the session from Redis.",
 )
-def logout(token: str = Depends(get_current_token)):
+def logout(token: str = Depends(get_current_token), current_user: dict = Depends(get_current_user)):
     return account_service.log_out_user(token)
 
 
@@ -61,10 +61,14 @@ def get_me(current_user: dict = Depends(get_current_user)):
     "/me",
     response_model=MyProfile,
     summary="Update my profile",
-    description="Changes display name, birth year, country, linked player or default comment policy.",
+    description="Changes only the fields that are sent: display name, birth year, country, linked player or default comment policy. Changing the linked player updates `PLAYS_AS` in Neo4j.",
 )
-def update_me(request: UpdateMyProfileRequest, current_user: dict = Depends(get_current_user)):
-    return account_service.update_my_profile(current_user, request)
+def update_me(
+    request: UpdateMyProfileRequest,
+    background_tasks: BackgroundTasks,
+    current_user: dict = Depends(get_current_user),
+):
+    return account_service.update_my_profile(current_user, request, background_tasks)
 
 
 @router.get(

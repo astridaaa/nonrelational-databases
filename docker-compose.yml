@@ -12,6 +12,16 @@ services:
       retries: 10
       start_period: 10s
 
+  mongo_indexes:
+    image: mongo:8.0
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - ./mongo/indexes.js:/indexes.js:ro
+    command: ["mongosh", "mongodb://mongo:27017/chessgraph", "--quiet", "--file", "/indexes.js"]
+    restart: "no"
+
   neo4j:
     image: neo4j:5-community
     ports:
@@ -65,8 +75,8 @@ services:
     environment:
       NEO4J_PASSWORD: chessgraph-dev
     depends_on:
-      mongo:
-        condition: service_healthy
+      mongo_indexes:
+        condition: service_completed_successfully
       neo4j:
         condition: service_healthy
       redis:
