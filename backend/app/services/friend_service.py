@@ -67,7 +67,7 @@ FRIEND_SUGGESTIONS_QUERY = """
 MATCH (me:User {id: $my_id})-[:FRIEND]-(friend)-[:FRIEND]-(other:User)
 WHERE other <> me AND NOT (me)-[:FRIEND]-(other) AND NOT (me)-[:FRIEND_REQUEST]-(other)
 RETURN other.id AS user_id, other.username AS username, count(friend) AS mutual_friends
-ORDER BY mutual_friends DESC LIMIT 10
+ORDER BY mutual_friends DESC, username, user_id LIMIT 10
 """
 
 MUTUAL_FRIENDS_QUERY = """

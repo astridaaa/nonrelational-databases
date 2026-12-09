@@ -11,13 +11,12 @@ from app.db.mongo_client import database, get_time_as_stored_in_mongo
 from app.db.neo4j_client import run_neo4j_query
 from app.db.redis_client import redis_client
 from app.models.clubs import CreateClubRequest
-from app.models.common import PageSettings
+from app.models.common import SPEED_NAMES, PageSettings
 from app.page_settings import build_page, count_skipped_items
 from app.services.event_service import record_event
 from app.services.search_index_service import index_club, remove_club_from_search
 
 CLUB_LEADERBOARD_CACHE_SECONDS = 300
-LEADERBOARD_SPEEDS = ["bullet", "blitz", "rapid", "classical"]
 NEWEST_CLUBS_FIRST = [("created_at", DESCENDING), ("_id", DESCENDING)]
 CLUB_SUMMARY_FIELDS = ["name", "description", "visibility"]
 
@@ -239,7 +238,7 @@ def build_leaderboard_cache_key(club_id: str, speed: str) -> str:
 
 
 def delete_leaderboard_cache(club_id: str) -> None:
-    cache_keys = [build_leaderboard_cache_key(club_id, speed) for speed in LEADERBOARD_SPEEDS]
+    cache_keys = [build_leaderboard_cache_key(club_id, speed) for speed in SPEED_NAMES]
     try:
         with trace.measure_database_call("redis"):
             redis_client.delete(*cache_keys)

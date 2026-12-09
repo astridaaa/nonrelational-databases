@@ -4,6 +4,7 @@ from pydantic import BaseModel
 
 CommentPolicy = Literal["everyone", "friends", "friends_of_friends", "nobody"]
 Speed = Literal["bullet", "blitz", "rapid", "classical"]
+SPEED_NAMES = ["bullet", "blitz", "rapid", "classical"]
 
 
 class PageSettings(BaseModel):

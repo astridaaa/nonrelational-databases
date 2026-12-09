@@ -7,6 +7,7 @@ from fastapi import BackgroundTasks, HTTPException
 from neo4j.exceptions import DriverError, Neo4jError
 from pymongo import ReturnDocument
 from pymongo.errors import DuplicateKeyError
+from redis.exceptions import RedisError
 
 from app import trace
 from app.db.mongo_client import database
@@ -14,6 +15,7 @@ from app.db.neo4j_client import run_neo4j_query
 from app.db.redis_client import redis_client
 from app.models.accounts import LoginRequest, RegisterRequest, UpdateMyProfileRequest
 from app.services.event_service import record_event
+from app.services.rate_limit_service import check_rate_limit
 from app.services.search_index_service import index_user
 
 SESSION_SECONDS = 24 * 60 * 60
@@ -22,6 +24,8 @@ BCRYPT_MAX_PASSWORD_BYTES = 72
 DEFAULT_COMMENT_POLICY = "everyone"
 PROFILE_FIELDS_THAT_CAN_BE_EMPTY = ["player_username"]
 HIDDEN_FIELDS = {"password_hash": False}
+LOGIN_ATTEMPTS_PER_MINUTE = 10
+DUMMY_PASSWORD_HASH = bcrypt.hashpw(b"password of a user that does not exist", bcrypt.gensalt()).decode("utf-8")
 
 CREATE_USER_NODE_QUERY = """
 MERGE (user:User {id: $user_id})
@@ -210,9 +214,18 @@ def register_user(request: RegisterRequest, background_tasks: BackgroundTasks) -
     return {"token": token, "user": user}
 
 
-def log_in_user(request: LoginRequest, background_tasks: BackgroundTasks) -> dict:
+def check_login_rate_limit(client_ip: str) -> None:
+    try:
+        check_rate_limit("login", client_ip, LOGIN_ATTEMPTS_PER_MINUTE)
+    except RedisError:
+        raise HTTPException(status_code=503, detail="Login is not available right now, please try again")
+
+
+def log_in_user(request: LoginRequest, client_ip: str, background_tasks: BackgroundTasks) -> dict:
+    check_login_rate_limit(client_ip)
     document = find_user_document_by_username(request.username)
     if document is None:
+        is_password_correct(request.password, DUMMY_PASSWORD_HASH)
         raise HTTPException(status_code=401, detail="Wrong username or password")
     if not is_password_correct(request.password, document["password_hash"]):
         raise HTTPException(status_code=401, detail="Wrong username or password")

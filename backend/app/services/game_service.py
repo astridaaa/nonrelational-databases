@@ -7,11 +7,12 @@ from redis.exceptions import RedisError
 from app import trace
 from app.db.mongo_client import database
 from app.db.redis_client import redis_client
-from app.models.common import PageSettings
+from app.models.common import SPEED_NAMES, PageSettings
 from app.services.event_service import record_event
 
 TRENDING_SECONDS = 48 * 60 * 60
 TRENDING_GAME_LIMIT = 10
+UNKNOWN_PLAYER_USERNAME = "unknown"
 NEWEST_FIRST = [("played_at", DESCENDING), ("_id", DESCENDING)]
 SUMMARY_FIELDS = [
     "database_id",
@@ -34,9 +35,15 @@ def build_trending_key(date_text: str) -> str:
     return f"trending:games:{date_text}"
 
 
+def find_known_speed(speed: str | None) -> str | None:
+    if speed in SPEED_NAMES:
+        return speed
+    return None
+
+
 def build_game_player(player: dict) -> dict:
     return {
-        "username": player["username"],
+        "username": player.get("username") or UNKNOWN_PLAYER_USERNAME,
         "rating": player.get("rating"),
         "rating_change": player.get("rating_change"),
     }
@@ -55,7 +62,7 @@ def build_game_summary(document: dict) -> dict:
         "white": build_game_player(document["white"]),
         "black": build_game_player(document["black"]),
         "result": document["result"],
-        "speed": document.get("speed"),
+        "speed": find_known_speed(document.get("speed")),
         "played_at": document.get("played_at"),
         "eco_code": document.get("eco_code"),
         "opening_name": document.get("opening_name"),

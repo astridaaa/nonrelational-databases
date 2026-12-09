@@ -9,12 +9,12 @@ from redis.exceptions import RedisError
 from app import trace
 from app.db.mongo_client import database
 from app.db.redis_client import redis_client
+from app.models.common import SPEED_NAMES
 
 LEADERBOARD_SIZE = 50
 LEADERBOARD_FILL_BATCH_SIZE = 1000
 FILLING_KEY_SECONDS = 600
 LOWEST_POSSIBLE_RATING = 0
-RATING_SPEEDS = ["bullet", "blitz", "rapid", "classical"]
 
 
 def build_leaderboard_key(speed: str) -> str:
@@ -83,7 +83,7 @@ def fill_rating_leaderboard(speed: str) -> int:
 
 def fill_rating_leaderboards() -> dict:
     player_counts = {}
-    for speed in RATING_SPEEDS:
+    for speed in SPEED_NAMES:
         player_counts[speed] = fill_rating_leaderboard(speed)
     return player_counts
 

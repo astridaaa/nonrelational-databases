@@ -1,4 +1,4 @@
-from fastapi import APIRouter, BackgroundTasks, Depends
+from fastapi import APIRouter, BackgroundTasks, Depends, Request
 
 from app.current_user import get_current_token, get_current_user
 from app.models.accounts import (
@@ -31,10 +31,10 @@ def register(request: RegisterRequest, background_tasks: BackgroundTasks):
     "/auth/login",
     response_model=LoginResponse,
     summary="Log in",
-    description="Checks the password against the bcrypt hash in MongoDB and stores a 24 hour session in Redis. Send the token as `Authorization: Bearer <token>`. Answers 401 for a wrong username or password.",
+    description="Checks the password against the bcrypt hash in MongoDB and stores a 24 hour session in Redis. Send the token as `Authorization: Bearer <token>`. Answers 401 for a wrong username or password. At most 10 attempts per minute from one IP address (counted in Redis), after that 429 with a `Retry-After` header.",
 )
-def login(request: LoginRequest, background_tasks: BackgroundTasks):
-    return account_service.log_in_user(request, background_tasks)
+def login(request: LoginRequest, http_request: Request, background_tasks: BackgroundTasks):
+    return account_service.log_in_user(request, http_request.client.host, background_tasks)
 
 
 @router.post(

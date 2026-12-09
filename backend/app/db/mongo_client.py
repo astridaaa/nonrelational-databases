@@ -11,6 +11,7 @@ MICROSECONDS_PER_MILLISECOND = 1000
 mongo_client = MongoClient(
     settings.MONGO_URL,
     serverSelectionTimeoutMS=MONGO_TIMEOUT_MILLISECONDS,
+    connectTimeoutMS=MONGO_TIMEOUT_MILLISECONDS,
     tz_aware=True,
 )
 database = mongo_client[DATABASE_NAME]
