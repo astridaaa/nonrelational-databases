@@ -15,6 +15,8 @@ To log in as a demo user, fill the demo data first (see below), then log in as `
 
 The Games page lists the demo games; open one to replay it. On the game page the Left and Right arrow keys step through the moves, Home and End jump to the start and the end.
 
+The Friends page shows friend requests, your friends and suggestions; people can be added from the suggestions. The demo user `anna` has 4 incoming requests and `clara` has suggestions.
+
 ## Demo data
 
 Fill the databases with a small demo set (50 users, friendships, clubs, notes, comments, likes, 10 players and 8 famous games in the game database "Demo uploads"):

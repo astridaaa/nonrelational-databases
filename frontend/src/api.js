@@ -156,3 +156,35 @@ export function like_note(note_id) {
 export function unlike_note(note_id) {
   return send_request("DELETE", build_id_path("/notes", note_id, "/like"));
 }
+
+export function list_friends(page, page_size) {
+  return send_request("GET", `/friends?${build_query({ page: page, page_size: page_size })}`);
+}
+
+export function remove_friend(user_id) {
+  return send_request("DELETE", build_id_path("/friends", user_id, ""));
+}
+
+export function list_friend_requests() {
+  return send_request("GET", "/friends/requests");
+}
+
+export function send_friend_request(user_id) {
+  return send_request("POST", build_id_path("/friends/requests", user_id, ""));
+}
+
+export function accept_friend_request(user_id) {
+  return send_request("POST", build_id_path("/friends/requests", user_id, "/accept"));
+}
+
+export function decline_friend_request(user_id) {
+  return send_request("POST", build_id_path("/friends/requests", user_id, "/decline"));
+}
+
+export function list_friend_suggestions() {
+  return send_request("GET", "/friends/suggestions");
+}
+
+export function list_mutual_friends(user_id) {
+  return send_request("GET", build_id_path("/friends/mutual", user_id, ""));
+}

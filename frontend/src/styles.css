@@ -524,3 +524,77 @@ textarea:focus-visible {
     padding: var(--space-medium);
   }
 }
+
+.friend_sections {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-large);
+}
+
+.friend_section {
+  padding: var(--space-medium) var(--space-large);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.friend_section h2 {
+  margin-top: 0;
+}
+
+.friend_section h3 {
+  margin: var(--space-large) 0 var(--space-small);
+  font-size: 1.05rem;
+}
+
+.person_list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.person_row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-small);
+  padding: var(--space-small) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.person_row:first-child {
+  border-top: none;
+}
+
+.person_name {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.person_detail {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.mutual_friends {
+  flex-basis: 100%;
+  order: 1;
+  margin: 0;
+  padding: var(--space-small) var(--space-medium);
+  background: var(--color-background);
+  border-radius: var(--radius);
+  overflow-wrap: anywhere;
+}
+
+.done_text {
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+@media (max-width: 800px) {
+  .friend_section {
+    padding: var(--space-medium);
+  }
+}

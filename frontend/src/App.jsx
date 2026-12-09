@@ -3,6 +3,7 @@ import { get_my_profile, get_saved_token } from "./api.js";
 import Header from "./components/Header.jsx";
 import StartupMessage from "./components/StartupMessage.jsx";
 import {
+  FRIENDS_PAGE,
   GAMES_PAGE,
   GAME_PAGE,
   HOME_PAGE,
@@ -11,6 +12,7 @@ import {
   read_hash_page,
   show_page_in_address_bar,
 } from "./navigation.js";
+import FriendsPage from "./pages/FriendsPage.jsx";
 import GamePage from "./pages/GamePage.jsx";
 import GamesPage from "./pages/GamesPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
@@ -23,6 +25,7 @@ const pages = {
   [HOME_PAGE]: { component: HomePage, needs_login: true },
   [GAMES_PAGE]: { component: GamesPage, needs_login: false },
   [GAME_PAGE]: { component: GamePage, needs_login: false },
+  [FRIENDS_PAGE]: { component: FriendsPage, needs_login: true },
 };
 
 function choose_page(hash_page, current_user) {

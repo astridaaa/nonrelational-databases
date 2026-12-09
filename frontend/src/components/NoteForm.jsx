@@ -10,6 +10,11 @@ function build_initial_values(initial_note) {
   return { text: "", policy: "", is_attached: false };
 }
 
+function reset_form(initial_note, set_values, set_status) {
+  set_values(build_initial_values(initial_note));
+  set_status(IDLE_STATUS);
+}
+
 export default function NoteForm({ is_new_note, submit_label, initial_note, on_submit, on_cancel }) {
   const [values, set_values] = useState(() => build_initial_values(initial_note));
   const [status, set_status] = useState(IDLE_STATUS);
@@ -18,10 +23,7 @@ export default function NoteForm({ is_new_note, submit_label, initial_note, on_s
     event.preventDefault();
     set_status({ is_sending: true, error_message: "" });
     on_submit(values)
-      .then(() => {
-        set_values(build_initial_values(initial_note));
-        set_status(IDLE_STATUS);
-      })
+      .then(() => reset_form(initial_note, set_values, set_status))
       .catch((error) => set_status({ is_sending: false, error_message: error.message }));
   }
 

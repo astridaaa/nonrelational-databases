@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { list_comments } from "../api.js";
-import { format_date_time } from "../formatting.js";
 import { load_while_shown } from "../loading.js";
 import CommentForm from "./CommentForm.jsx";
+import CommentItem from "./CommentItem.jsx";
 import PageButtons from "./PageButtons.jsx";
 
 const COMMENT_PAGE_SIZE = 10;
@@ -28,12 +28,7 @@ export default function CommentList({ note_id, current_user, on_comment_added })
       {error_message && <p className="error">{error_message}</p>}
       {comments === null && !error_message && <p className="muted">Loading...</p>}
       {comments !== null && comments.items.length === 0 && <p className="muted">No comments yet.</p>}
-      {comments !== null && comments.items.map((comment) => (
-        <p key={comment.id} className="comment">
-          <strong>{comment.author_username}</strong> <span className="muted">{format_date_time(comment.created_at)}</span><br />
-          {comment.text}
-        </p>
-      ))}
+      {comments !== null && comments.items.map((comment) => <CommentItem key={comment.id} comment={comment} />)}
       {comments !== null && comments.total > COMMENT_PAGE_SIZE && <PageButtons page={comments.page} page_size={comments.page_size} total={comments.total} on_change={set_page} />}
       {current_user ? <CommentForm note_id={note_id} on_created={show_new_comment} /> : <p><a href="#/login">Log in to comment</a></p>}
     </div>

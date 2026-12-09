@@ -2,6 +2,7 @@ export const LOGIN_PAGE = "login";
 export const HOME_PAGE = "home";
 export const GAMES_PAGE = "games";
 export const GAME_PAGE = "game";
+export const FRIENDS_PAGE = "friends";
 
 const HASH_PREFIX = "#/";
 
