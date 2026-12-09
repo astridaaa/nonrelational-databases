@@ -17,6 +17,8 @@ The Games page lists the demo games; open one to replay it. On the game page the
 
 The Friends page shows friend requests, your friends and suggestions; people can be added from the suggestions. The demo user `anna` has 4 incoming requests and `clara` has suggestions.
 
+The Clubs page lists public clubs, my clubs and my invitations, and has a form to create a club; a club page shows members, join requests, invitations and a rating leaderboard. Demo users: `lukas` owns the public club Vilnius Blitz Night (with a leaderboard), `piotr` owns the private Masters Analysis Circle, and `anna` owns the Caro-Kann Club, to which `noah` is invited.
+
 ## Demo data
 
 Fill the databases with a small demo set (50 users, friendships, clubs, notes, comments, likes, 10 players and 8 famous games in the game database "Demo uploads"):

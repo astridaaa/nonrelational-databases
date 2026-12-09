@@ -107,12 +107,16 @@ function build_query(values) {
   return new URLSearchParams(values).toString();
 }
 
+function build_page_query(page, page_size) {
+  return build_query({ page: page, page_size: page_size });
+}
+
 function build_id_path(prefix, id, suffix) {
   return `${prefix}/${encodeURIComponent(id)}${suffix}`;
 }
 
 export function list_games(page, page_size) {
-  return send_request("GET", `/games?${build_query({ page: page, page_size: page_size })}`);
+  return send_request("GET", `/games?${build_page_query(page, page_size)}`);
 }
 
 export function get_game(game_id) {
@@ -124,7 +128,7 @@ export function get_engine_evaluation(fen) {
 }
 
 export function list_game_notes(game_id, page, page_size) {
-  const query = build_query({ page: page, page_size: page_size });
+  const query = build_page_query(page, page_size);
   return send_request("GET", build_id_path("/games", game_id, `/notes?${query}`));
 }
 
@@ -141,7 +145,7 @@ export function delete_note(note_id) {
 }
 
 export function list_comments(note_id, page, page_size) {
-  const query = build_query({ page: page, page_size: page_size });
+  const query = build_page_query(page, page_size);
   return send_request("GET", build_id_path("/notes", note_id, `/comments?${query}`));
 }
 
@@ -158,7 +162,7 @@ export function unlike_note(note_id) {
 }
 
 export function list_friends(page, page_size) {
-  return send_request("GET", `/friends?${build_query({ page: page, page_size: page_size })}`);
+  return send_request("GET", `/friends?${build_page_query(page, page_size)}`);
 }
 
 export function remove_friend(user_id) {
@@ -187,4 +191,64 @@ export function list_friend_suggestions() {
 
 export function list_mutual_friends(user_id) {
   return send_request("GET", build_id_path("/friends/mutual", user_id, ""));
+}
+
+export function list_public_clubs(page, page_size) {
+  return send_request("GET", `/clubs?${build_page_query(page, page_size)}`);
+}
+
+export function list_my_clubs(page, page_size) {
+  return send_request("GET", `/clubs/mine?${build_page_query(page, page_size)}`);
+}
+
+export function list_club_invitations(page, page_size) {
+  return send_request("GET", `/clubs/invitations?${build_page_query(page, page_size)}`);
+}
+
+export function create_club(club) {
+  return send_request("POST", "/clubs", club);
+}
+
+export function get_club(club_id) {
+  return send_request("GET", build_id_path("/clubs", club_id, ""));
+}
+
+export function delete_club(club_id) {
+  return send_request("DELETE", build_id_path("/clubs", club_id, ""));
+}
+
+export function list_join_requests(club_id) {
+  return send_request("GET", build_id_path("/clubs", club_id, "/join-requests"));
+}
+
+export function send_join_request(club_id) {
+  return send_request("POST", build_id_path("/clubs", club_id, "/join-requests"));
+}
+
+export function approve_join_request(club_id, user_id) {
+  return send_request("POST", build_id_path("/clubs", club_id, build_id_path("/join-requests", user_id, "/approve")));
+}
+
+export function reject_join_request(club_id, user_id) {
+  return send_request("POST", build_id_path("/clubs", club_id, build_id_path("/join-requests", user_id, "/reject")));
+}
+
+export function invite_user_to_club(club_id, user_id) {
+  return send_request("POST", build_id_path("/clubs", club_id, build_id_path("/invitations", user_id, "")));
+}
+
+export function accept_club_invitation(club_id) {
+  return send_request("POST", build_id_path("/clubs", club_id, "/invitations/accept"));
+}
+
+export function change_member_role(club_id, user_id, role) {
+  return send_request("PATCH", build_id_path("/clubs", club_id, build_id_path("/members", user_id, "")), { role: role });
+}
+
+export function remove_club_member(club_id, user_id) {
+  return send_request("DELETE", build_id_path("/clubs", club_id, build_id_path("/members", user_id, "")));
+}
+
+export function get_club_leaderboard(club_id, speed) {
+  return send_request("GET", build_id_path("/clubs", club_id, `/leaderboard?${build_query({ speed: speed })}`));
 }

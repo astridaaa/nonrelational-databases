@@ -10,7 +10,7 @@ export default function FriendsPage() {
   return (
     <main className="page">
       <h1>Friends</h1>
-      <div className="friend_sections">
+      <div className="card_sections">
         <FriendRequests refresh_count={refresh_count} on_changed={on_changed} />
         <FriendList refresh_count={refresh_count} on_changed={on_changed} />
         <FriendSuggestions refresh_count={refresh_count} on_changed={on_changed} />

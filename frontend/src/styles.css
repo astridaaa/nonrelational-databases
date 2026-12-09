@@ -48,7 +48,9 @@ a {
 
 a:focus-visible,
 button:focus-visible,
-input:focus-visible {
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
   outline: 3px solid var(--color-focus);
   outline-offset: 2px;
 }
@@ -525,29 +527,29 @@ textarea:focus-visible {
   }
 }
 
-.friend_sections {
+.card_sections {
   display: flex;
   flex-direction: column;
   gap: var(--space-large);
 }
 
-.friend_section {
+.card_section {
   padding: var(--space-medium) var(--space-large);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
 }
 
-.friend_section h2 {
+.card_section h2 {
   margin-top: 0;
 }
 
-.friend_section h3 {
+.card_section h3 {
   margin: var(--space-large) 0 var(--space-small);
   font-size: 1.05rem;
 }
 
-.person_list {
+.item_list {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -594,7 +596,171 @@ textarea:focus-visible {
 }
 
 @media (max-width: 800px) {
-  .friend_section {
+  .card_section {
     padding: var(--space-medium);
+  }
+}
+
+.field textarea,
+.field select {
+  font: inherit;
+  font-weight: 400;
+  padding: var(--space-small);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.clubs_layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-large);
+}
+
+.club_form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-medium);
+}
+
+.club_form .error {
+  margin: 0;
+}
+
+.tab_buttons {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.tab_button {
+  margin-left: -1px;
+  border-radius: 0;
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.tab_button:first-child {
+  margin-left: 0;
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.tab_button:last-child {
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.tab_button[aria-pressed="true"] {
+  background: var(--color-primary);
+  color: #ffffff;
+}
+
+.club_row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-small);
+  padding: var(--space-small) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.club_row:first-child {
+  border-top: none;
+}
+
+.club_summary {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.club_title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-small);
+}
+
+.club_name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.club_description {
+  margin: 4px 0 0;
+  color: var(--color-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.club_header {
+  margin-bottom: var(--space-large);
+}
+
+.club_header h1 {
+  overflow-wrap: anywhere;
+}
+
+.club_header h1 .badge {
+  vertical-align: middle;
+}
+
+.club_full_description {
+  margin: 0 0 var(--space-small);
+  overflow-wrap: anywhere;
+}
+
+.visibility_private,
+.role_owner {
+  color: #ffffff;
+  background: var(--color-text);
+  border-color: var(--color-text);
+}
+
+.role_moderator {
+  color: var(--color-primary);
+  border-color: var(--color-primary);
+}
+
+.owner_tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-small);
+  margin-top: var(--space-medium);
+  padding-top: var(--space-medium);
+  border-top: 1px solid var(--color-border);
+}
+
+.owner_tools p {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.leaderboard_table {
+  width: 100%;
+  margin-top: var(--space-medium);
+  border-collapse: collapse;
+}
+
+.leaderboard_table th,
+.leaderboard_table td {
+  padding: var(--space-small);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+
+.leaderboard_table th {
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+@media (max-width: 800px) {
+  .clubs_layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .leaderboard_table th,
+  .leaderboard_table td {
+    padding: 4px;
   }
 }

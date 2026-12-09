@@ -3,6 +3,8 @@ export const HOME_PAGE = "home";
 export const GAMES_PAGE = "games";
 export const GAME_PAGE = "game";
 export const FRIENDS_PAGE = "friends";
+export const CLUBS_PAGE = "clubs";
+export const CLUB_PAGE = "club";
 
 const HASH_PREFIX = "#/";
 

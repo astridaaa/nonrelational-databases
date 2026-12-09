@@ -7,6 +7,23 @@ export const POLICY_LABELS = {
   nobody: "Nobody",
 };
 
+export const SPEED_NAMES = ["bullet", "blitz", "rapid", "classical"];
+
+export const VISIBILITY_LABELS = {
+  public: "Public",
+  private: "Private",
+};
+
+export const ROLE_LABELS = {
+  owner: "Owner",
+  moderator: "Moderator",
+  member: "Member",
+};
+
+export function format_count(count, singular_word, plural_word) {
+  return count === 1 ? `1 ${singular_word}` : `${count} ${plural_word}`;
+}
+
 export function show_value(value) {
   return value === null || value === undefined ? MISSING_VALUE : value;
 }
