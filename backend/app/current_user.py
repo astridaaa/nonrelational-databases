@@ -1,5 +1,6 @@
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from redis.exceptions import RedisError
 
 from app.services import account_service
 
@@ -30,4 +31,7 @@ def get_optional_current_user(
 ) -> dict | None:
     if credentials is None:
         return None
-    return get_user_by_token(credentials.credentials)
+    try:
+        return get_user_by_token(credentials.credentials)
+    except RedisError:
+        return None

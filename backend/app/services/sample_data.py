@@ -6,14 +6,12 @@ SAMPLE_USER_ID = "6750a1f2c3d4e5f6a7b8c9d0"
 SAMPLE_FRIEND_ID = "6750a1f2c3d4e5f6a7b8c9d1"
 SAMPLE_OTHER_USER_ID = "6750a1f2c3d4e5f6a7b8c9d2"
 SAMPLE_GAME_ID = "q7ZvsdUF"
-SAMPLE_MASTERS_GAME_ID = "5f1c2b9e8d7a6f5e4d3c2b1a0f9e8d7c6b5a4f3e"
 SAMPLE_NOTE_ID = "6750a1f2c3d4e5f6a7b8c9e0"
 SAMPLE_COMMENT_ID = "6750a1f2c3d4e5f6a7b8c9f0"
 SAMPLE_PUBLIC_CLUB_ID = "6750a1f2c3d4e5f6a7b8ca00"
 SAMPLE_MY_PRIVATE_CLUB_ID = "6750a1f2c3d4e5f6a7b8ca01"
 SAMPLE_OTHER_PRIVATE_CLUB_ID = "6750a1f2c3d4e5f6a7b8ca02"
 SAMPLE_TIME = datetime(2026, 12, 1, 18, 30, tzinfo=timezone.utc)
-SAMPLE_GAME_TIME = datetime(2024, 1, 15, 20, 5, tzinfo=timezone.utc)
 
 
 def build_page(items: list, page_settings: PageSettings) -> dict:
@@ -27,64 +25,6 @@ def build_page(items: list, page_settings: PageSettings) -> dict:
 
 def build_sample_short_user(user_id: str, username: str) -> dict:
     return {"user_id": user_id, "username": username, "display_name": username.capitalize()}
-
-
-def build_sample_game_summary(game_id: str) -> dict:
-    return {
-        "id": game_id,
-        "database_id": "lichess",
-        "white": {"username": "DrNykterstein", "rating": 2905, "rating_change": 6},
-        "black": {"username": "penguingim1", "rating": 2870, "rating_change": -6},
-        "result": "1-0",
-        "speed": "blitz",
-        "played_at": SAMPLE_GAME_TIME,
-        "eco_code": "B12",
-        "opening_name": "Caro-Kann Defense: Advance Variation",
-        "ply_count": 12,
-    }
-
-
-def build_sample_game_detail(game_id: str) -> dict:
-    game = build_sample_game_summary(game_id)
-    game["termination"] = "Normal"
-    game["time_control"] = "180+0"
-    game["moves"] = ["e4", "c6", "d4", "d5", "e5", "Bf5", "Nf3", "e6", "Be2", "c5", "Be3", "Nd7"]
-    game["evaluations"] = [30, 40, 35, 40, 30, 35, 30, 30, 25, 40, 35, 40]
-    game["accuracy"] = {"white": 91.2, "black": 84.7}
-    game["view_count"] = 42
-    return game
-
-
-def build_sample_masters_game_summary(game_id: str) -> dict:
-    return {
-        "id": game_id,
-        "database_id": "masters",
-        "white": {"username": "Petrauskas, Jonas", "rating": None, "rating_change": None},
-        "black": {"username": "Kazlauskas, Tomas", "rating": None, "rating_change": None},
-        "result": "1/2-1/2",
-        "speed": None,
-        "played_at": None,
-        "eco_code": None,
-        "opening_name": None,
-        "ply_count": 12,
-    }
-
-
-def build_sample_masters_game_detail(game_id: str) -> dict:
-    game = build_sample_masters_game_summary(game_id)
-    game["termination"] = None
-    game["time_control"] = None
-    game["moves"] = ["d4", "d5", "c4", "e6", "Nc3", "Nf6", "Bg5", "Be7", "e3", "O-O", "Nf3", "Nbd7"]
-    game["evaluations"] = []
-    game["accuracy"] = None
-    game["view_count"] = 5
-    return game
-
-
-def build_sample_game_summaries() -> list:
-    lichess_game = build_sample_game_summary(SAMPLE_GAME_ID)
-    masters_game = build_sample_masters_game_summary(SAMPLE_MASTERS_GAME_ID)
-    return [lichess_game, masters_game]
 
 
 def build_sample_note(note_id: str, game_id: str) -> dict:
