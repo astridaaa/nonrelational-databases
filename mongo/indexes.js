@@ -14,3 +14,5 @@ db.notes.createIndex({ author_id: 1 });
 db.comments.createIndex({ note_id: 1, created_at: 1, _id: 1 });
 
 db.likes.createIndex({ note_id: 1, user_id: 1 }, { unique: true });
+
+db.clubs.createIndex({ visibility: 1, created_at: -1, _id: -1 });

@@ -1,19 +1,17 @@
-from datetime import datetime, timezone
-
 from bson import ObjectId
 from fastapi import BackgroundTasks, HTTPException
 from pymongo import ASCENDING, DESCENDING, ReturnDocument
 from pymongo.errors import DuplicateKeyError
 
 from app import trace
-from app.db.mongo_client import database
+from app.db.mongo_client import database, get_time_as_stored_in_mongo
 from app.models.common import PageSettings
 from app.models.notes import CreateCommentRequest, CreateNoteRequest, UpdateNoteRequest
+from app.page_settings import build_page, count_skipped_items
 from app.services.event_service import record_event
 from app.services.friend_service import are_friends, are_within_two_friend_steps
 from app.services.search_index_service import index_note, remove_note_from_search
 
-MICROSECONDS_PER_MILLISECOND = 1000
 NEWEST_NOTES_FIRST = [("created_at", DESCENDING), ("_id", DESCENDING)]
 OLDEST_COMMENTS_FIRST = [("created_at", ASCENDING), ("_id", ASCENDING)]
 REFUSED_COMMENT_MESSAGES = {
@@ -21,12 +19,6 @@ REFUSED_COMMENT_MESSAGES = {
     "friends_of_friends": "Only the author's friends and their friends can comment on this note",
     "nobody": "Only the author can comment on this note",
 }
-
-
-def get_time_as_stored_in_mongo() -> datetime:
-    now = datetime.now(timezone.utc)
-    whole_milliseconds = now.microsecond // MICROSECONDS_PER_MILLISECOND * MICROSECONDS_PER_MILLISECOND
-    return now.replace(microsecond=whole_milliseconds)
 
 
 def build_note(document: dict) -> dict:
@@ -63,14 +55,6 @@ def build_note_for_search(note: dict) -> dict:
         "author_username": note["author_username"],
         "created_at": note["created_at"],
     }
-
-
-def count_skipped_items(page_settings: PageSettings) -> int:
-    return (page_settings.page - 1) * page_settings.page_size
-
-
-def build_page(items: list, total: int, page_settings: PageSettings) -> dict:
-    return {"page": page_settings.page, "page_size": page_settings.page_size, "total": total, "items": items}
 
 
 def find_game_ply_count(game_id: str) -> int:
