@@ -1,5 +1,18 @@
 # nonrelational-databases
 
+## Start
+
+Start every service (databases, backend and frontend) with Docker:
+
+```
+docker compose up -d --build
+```
+
+- App: http://localhost:5173
+- API documentation (Swagger): http://localhost:8000/docs
+
+To log in as a demo user, fill the demo data first (see below), then log in as `anna` with the password `chessgraph-demo`.
+
 ## Demo data
 
 Fill the databases with a small demo set (50 users, friendships, clubs, notes, comments, likes, 10 players and 8 famous games in the game database "Demo uploads"):
