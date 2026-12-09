@@ -13,7 +13,6 @@ from app.db.mongo_client import database
 from app.db.neo4j_client import run_neo4j_query
 from app.db.redis_client import redis_client
 from app.models.accounts import LoginRequest, RegisterRequest, UpdateMyProfileRequest
-from app.services import sample_data
 from app.services.event_service import record_event
 from app.services.search_index_service import index_user
 
@@ -257,17 +256,3 @@ def get_public_user(user_id: str) -> dict:
     if user is None:
         raise HTTPException(status_code=404, detail="User not found")
     return build_public_user(user)
-
-
-def export_my_data(current_user: dict) -> dict:
-    note = sample_data.build_sample_note(sample_data.SAMPLE_NOTE_ID, sample_data.SAMPLE_GAME_ID)
-    comment = sample_data.build_sample_comment(sample_data.SAMPLE_COMMENT_ID, sample_data.SAMPLE_NOTE_ID)
-    comment["author_id"] = current_user["id"]
-    comment["author_username"] = current_user["username"]
-    like = {"note_id": sample_data.SAMPLE_NOTE_ID, "created_at": sample_data.SAMPLE_TIME}
-    return {
-        "exported_at": datetime.now(timezone.utc),
-        "notes": [note],
-        "comments": [comment],
-        "likes": [like],
-    }

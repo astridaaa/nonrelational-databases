@@ -1,3 +1,5 @@
+from datetime import datetime, timezone
+
 from bson import ObjectId
 from fastapi import BackgroundTasks, HTTPException
 from pymongo import ASCENDING, DESCENDING, ReturnDocument
@@ -12,8 +14,21 @@ from app.services.event_service import record_event
 from app.services.friend_service import are_friends, are_within_two_friend_steps
 from app.services.search_index_service import index_note, remove_note_from_search
 
-NEWEST_NOTES_FIRST = [("created_at", DESCENDING), ("_id", DESCENDING)]
+NEWEST_FIRST = [("created_at", DESCENDING), ("_id", DESCENDING)]
 OLDEST_COMMENTS_FIRST = [("created_at", ASCENDING), ("_id", ASCENDING)]
+NOTE_FIELDS = [
+    "game_id",
+    "author_id",
+    "author_username",
+    "ply",
+    "text",
+    "comment_policy",
+    "like_count",
+    "comment_count",
+    "created_at",
+]
+COMMENT_FIELDS = ["note_id", "author_id", "author_username", "text", "created_at"]
+LIKE_FIELDS = {"_id": False, "note_id": True, "created_at": True}
 REFUSED_COMMENT_MESSAGES = {
     "friends": "Only the author's friends can comment on this note",
     "friends_of_friends": "Only the author's friends and their friends can comment on this note",
@@ -92,7 +107,7 @@ def check_is_note_author(note: dict, user: dict) -> None:
 def list_game_notes(game_id: str, page_settings: PageSettings) -> dict:
     find_game_ply_count(game_id)
     with trace.measure_database_call("mongo"):
-        cursor = database.notes.find({"game_id": game_id}).sort(NEWEST_NOTES_FIRST)
+        cursor = database.notes.find({"game_id": game_id}).sort(NEWEST_FIRST)
         documents = list(cursor.skip(count_skipped_items(page_settings)).limit(page_settings.page_size))
         total = database.notes.count_documents({"game_id": game_id})
     return build_page([build_note(document) for document in documents], total, page_settings)
@@ -238,3 +253,29 @@ def unlike_note(note_id: str, user: dict) -> dict:
         raise HTTPException(status_code=404, detail="You have not liked this note")
     like_count = change_like_count({"_id": ObjectId(note_id)}, -1)
     return {"note_id": note_id, "is_liked": False, "like_count": like_count}
+
+
+def find_my_notes(user_id: str) -> list:
+    with trace.measure_database_call("mongo"):
+        documents = list(database.notes.find({"author_id": user_id}, NOTE_FIELDS).sort(NEWEST_FIRST))
+    return [build_note(document) for document in documents]
+
+
+def find_my_comments(user_id: str) -> list:
+    with trace.measure_database_call("mongo"):
+        documents = list(database.comments.find({"author_id": user_id}, COMMENT_FIELDS).sort(NEWEST_FIRST))
+    return [build_comment(document) for document in documents]
+
+
+def find_my_likes(user_id: str) -> list:
+    with trace.measure_database_call("mongo"):
+        return list(database.likes.find({"user_id": user_id}, LIKE_FIELDS).sort(NEWEST_FIRST))
+
+
+def export_my_data(current_user: dict) -> dict:
+    return {
+        "exported_at": datetime.now(timezone.utc),
+        "notes": find_my_notes(current_user["id"]),
+        "comments": find_my_comments(current_user["id"]),
+        "likes": find_my_likes(current_user["id"]),
+    }

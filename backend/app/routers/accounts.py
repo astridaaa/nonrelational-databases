@@ -11,7 +11,7 @@ from app.models.accounts import (
     UpdateMyProfileRequest,
 )
 from app.models.common import MessageResponse
-from app.services import account_service
+from app.services import account_service, note_service
 
 router = APIRouter(tags=["Accounts"])
 
@@ -75,10 +75,10 @@ def update_me(
     "/me/export",
     response_model=MyDataExport,
     summary="Download my data",
-    description="Returns all my notes, comments and likes from MongoDB.",
+    description="Returns all my notes, comments and likes from MongoDB, newest first. Each list is one query on an index that starts with my user id, so no data of other users is read.",
 )
 def export_me(current_user: dict = Depends(get_current_user)):
-    return account_service.export_my_data(current_user)
+    return note_service.export_my_data(current_user)
 
 
 @router.get(
