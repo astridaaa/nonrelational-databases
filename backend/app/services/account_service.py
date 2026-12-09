@@ -11,7 +11,7 @@ from pymongo.errors import DuplicateKeyError
 
 from app import trace
 from app.db.mongo_client import database
-from app.db.neo4j_client import neo4j_driver
+from app.db.neo4j_client import run_neo4j_query
 from app.db.redis_client import redis_client
 from app.models.accounts import LoginRequest, RegisterRequest, UpdateMyProfileRequest
 from app.services import sample_data
@@ -130,14 +130,6 @@ def update_user_document(user_id: str, changes: dict) -> dict:
     return build_user_from_document(document)
 
 
-def run_neo4j_query(query: str, parameters: dict) -> None:
-    start_time = time.perf_counter()
-    try:
-        neo4j_driver.execute_query(query, parameters)
-    finally:
-        trace.record_database_call("neo4j", trace.get_elapsed_milliseconds(start_time))
-
-
 def create_user_node(user_id: str, username: str) -> None:
     run_neo4j_query(CREATE_USER_NODE_QUERY, {"user_id": user_id, "username": username})
 
@@ -185,6 +177,21 @@ def find_user_by_session_token(token: str) -> dict | None:
     if not session:
         return None
     return find_user_by_id(session["user_id"])
+
+
+def find_display_names(user_ids: list) -> dict:
+    object_ids = [ObjectId(user_id) for user_id in user_ids if ObjectId.is_valid(user_id)]
+    if not object_ids:
+        return {}
+    start_time = time.perf_counter()
+    try:
+        documents = database.users.find({"_id": {"$in": object_ids}}, {"display_name": True})
+        display_names = {}
+        for document in documents:
+            display_names[str(document["_id"])] = document["display_name"]
+        return display_names
+    finally:
+        trace.record_database_call("mongo", trace.get_elapsed_milliseconds(start_time))
 
 
 def build_new_user_document(request: RegisterRequest) -> dict:

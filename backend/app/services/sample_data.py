@@ -23,10 +23,6 @@ def build_page(items: list, page_settings: PageSettings) -> dict:
     }
 
 
-def build_sample_short_user(user_id: str, username: str) -> dict:
-    return {"user_id": user_id, "username": username, "display_name": username.capitalize()}
-
-
 def build_sample_note(note_id: str, game_id: str) -> dict:
     return {
         "id": note_id,

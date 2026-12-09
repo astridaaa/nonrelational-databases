@@ -20,7 +20,10 @@ def get_current_token(
 
 
 def get_current_user(token: str = Depends(get_current_token)) -> dict:
-    user = get_user_by_token(token)
+    try:
+        user = get_user_by_token(token)
+    except RedisError:
+        raise HTTPException(status_code=503, detail="Login is not available right now, please try again")
     if user is None:
         raise HTTPException(status_code=401, detail="Login required")
     return user
