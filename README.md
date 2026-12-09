@@ -13,11 +13,14 @@ docker compose up -d --build
 
 To log in as a demo user, fill the demo data first (see below), then log in as `anna` with the password `chessgraph-demo`.
 
-The Games page lists the demo games; open one to replay it. On the game page the Left and Right arrow keys step through the moves, Home and End jump to the start and the end.
+Pages:
 
-The Friends page shows friend requests, your friends and suggestions; people can be added from the suggestions. The demo user `anna` has 4 incoming requests and `clara` has suggestions.
-
-The Clubs page lists public clubs, my clubs and my invitations, and has a form to create a club; a club page shows members, join requests, invitations and a rating leaderboard. Demo users: `lukas` owns the public club Vilnius Blitz Night (with a leaderboard), `piotr` owns the private Masters Analysis Circle, and `anna` owns the Caro-Kann Club, to which `noah` is invited.
+- Login: log in or register.
+- Games and game page: the demo games; a game page replays the moves (Left and Right arrow keys, Home and End), shows the Stockfish evaluation and the notes with comments and likes.
+- Friends: friend requests, friends with mutual friends, and suggestions. `anna` has 4 incoming requests, `clara` has suggestions.
+- Clubs: public clubs, my clubs, invitations and a form to create a club; a club page shows members, join requests, invitations and a rating leaderboard. `lukas` owns the public Vilnius Blitz Night, `piotr` the private Masters Analysis Circle, `anna` the Caro-Kann Club, to which `noah` is invited.
+- Leaderboard: the top 50 players per speed and today's 10 most viewed games. The demo players (`demo_player_01` to `demo_player_10`) are generated test data with invented ratings.
+- My data: download my notes, comments and likes as one JSON file.
 
 ## Demo data
 

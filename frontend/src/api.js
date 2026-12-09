@@ -252,3 +252,15 @@ export function remove_club_member(club_id, user_id) {
 export function get_club_leaderboard(club_id, speed) {
   return send_request("GET", build_id_path("/clubs", club_id, `/leaderboard?${build_query({ speed: speed })}`));
 }
+
+export function get_rating_leaderboard(speed) {
+  return send_request("GET", `/leaderboard?${build_query({ speed: speed })}`);
+}
+
+export function list_trending_games() {
+  return send_request("GET", "/trending-games");
+}
+
+export function get_my_data() {
+  return send_request("GET", "/me/export");
+}

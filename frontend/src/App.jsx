@@ -9,7 +9,9 @@ import {
   GAMES_PAGE,
   GAME_PAGE,
   HOME_PAGE,
+  LEADERBOARD_PAGE,
   LOGIN_PAGE,
+  MY_DATA_PAGE,
   listen_to_hash_changes,
   read_hash_page,
   show_page_in_address_bar,
@@ -20,7 +22,9 @@ import FriendsPage from "./pages/FriendsPage.jsx";
 import GamePage from "./pages/GamePage.jsx";
 import GamesPage from "./pages/GamesPage.jsx";
 import HomePage from "./pages/HomePage.jsx";
+import LeaderboardPage from "./pages/LeaderboardPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
+import MyDataPage from "./pages/MyDataPage.jsx";
 
 const UNAUTHORIZED_STATUS = 401;
 
@@ -32,6 +36,8 @@ const pages = {
   [FRIENDS_PAGE]: { component: FriendsPage, needs_login: true },
   [CLUBS_PAGE]: { component: ClubsPage, needs_login: true },
   [CLUB_PAGE]: { component: ClubPage, needs_login: true },
+  [LEADERBOARD_PAGE]: { component: LeaderboardPage, needs_login: false },
+  [MY_DATA_PAGE]: { component: MyDataPage, needs_login: true },
 };
 
 function choose_page(hash_page, current_user) {

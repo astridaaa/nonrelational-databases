@@ -1,22 +1,22 @@
-export default function LeaderboardTable({ entries }) {
+export default function LeaderboardTable({ entries, empty_text, has_username }) {
   if (entries === null) {
     return <p className="muted">Loading...</p>;
   }
   if (entries.length === 0) {
-    return <p className="muted">No members with a rating for this speed.</p>;
+    return <p className="muted">{empty_text}</p>;
   }
   return (
     <table className="leaderboard_table">
       <thead>
-        <tr><th>Rank</th><th>Username</th><th>Player</th><th>Rating</th></tr>
+        <tr><th>Rank</th>{has_username && <th>Username</th>}<th>Player</th><th className="rating_cell">Rating</th></tr>
       </thead>
       <tbody>
         {entries.map((entry) => (
-          <tr key={entry.user_id}>
+          <tr key={entry.rank}>
             <td>{entry.rank}</td>
-            <td>@{entry.username}</td>
+            {has_username && <td>@{entry.username}</td>}
             <td>{entry.player_username}</td>
-            <td>{entry.rating}</td>
+            <td className="rating_cell">{entry.rating}</td>
           </tr>
         ))}
       </tbody>
