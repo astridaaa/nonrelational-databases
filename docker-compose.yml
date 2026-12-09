@@ -89,6 +89,17 @@ services:
       timeout: 5s
       retries: 10
 
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      backend:
+        condition: service_healthy
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+
 volumes:
   mongo_data:
   neo4j_data:

@@ -1,5 +1,27 @@
 # nonrelational-databases
 
+## Start
+
+Start every service (databases, backend and frontend) with Docker:
+
+```
+docker compose up -d --build
+```
+
+- App: http://localhost:5173
+- API documentation (Swagger): http://localhost:8000/docs
+
+To log in as a demo user, fill the demo data first (see below), then log in as `anna` with the password `chessgraph-demo`.
+
+Pages:
+
+- Login: log in or register.
+- Games and game page: the demo games; a game page replays the moves (Left and Right arrow keys, Home and End), shows the Stockfish evaluation and the notes with comments and likes.
+- Friends: friend requests, friends with mutual friends, and suggestions. `anna` has 4 incoming requests, `clara` has suggestions.
+- Clubs: public clubs, my clubs, invitations and a form to create a club; a club page shows members, join requests, invitations and a rating leaderboard. `lukas` owns the public Vilnius Blitz Night, `piotr` the private Masters Analysis Circle, `anna` the Caro-Kann Club, to which `noah` is invited.
+- Leaderboard: the top 50 players per speed and today's 10 most viewed games. The demo players (`demo_player_01` to `demo_player_10`) are generated test data with invented ratings.
+- My data: download my notes, comments and likes as one JSON file.
+
 ## Demo data
 
 Fill the databases with a small demo set (50 users, friendships, clubs, notes, comments, likes, 10 players and 8 famous games in the game database "Demo uploads"):

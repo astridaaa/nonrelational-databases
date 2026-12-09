@@ -209,7 +209,7 @@ def register_user(request: RegisterRequest, background_tasks: BackgroundTasks) -
     create_user_in_graph(user_id, request.username, request.player_username)
     user = find_user_by_id(user_id)
     token = create_session(user)
-    background_tasks.add_task(record_event, "register", user_id, None, None)
+    background_tasks.add_task(record_event, "register", user_id, "user", user_id)
     background_tasks.add_task(index_user, build_public_user(user))
     return {"token": token, "user": user}
 
@@ -231,7 +231,7 @@ def log_in_user(request: LoginRequest, client_ip: str, background_tasks: Backgro
         raise HTTPException(status_code=401, detail="Wrong username or password")
     user = build_user_from_document(document)
     token = create_session(user)
-    background_tasks.add_task(record_event, "login", user["id"], None, None)
+    background_tasks.add_task(record_event, "login", user["id"], "user", user["id"])
     return {"token": token, "user": user}
 
 
