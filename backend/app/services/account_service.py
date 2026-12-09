@@ -1,5 +1,4 @@
 import secrets
-import time
 from datetime import datetime, timezone
 
 import bcrypt
@@ -77,54 +76,39 @@ def is_password_correct(password: str, password_hash: str) -> bool:
 
 
 def find_user_document_by_username(username: str) -> dict | None:
-    start_time = time.perf_counter()
-    try:
+    with trace.measure_database_call("mongo"):
         return database.users.find_one({"username": username})
-    finally:
-        trace.record_database_call("mongo", trace.get_elapsed_milliseconds(start_time))
 
 
 def find_user_by_id(user_id: str) -> dict | None:
     if not ObjectId.is_valid(user_id):
         return None
-    start_time = time.perf_counter()
-    try:
+    with trace.measure_database_call("mongo"):
         document = database.users.find_one({"_id": ObjectId(user_id)}, HIDDEN_FIELDS)
-    finally:
-        trace.record_database_call("mongo", trace.get_elapsed_milliseconds(start_time))
     if document is None:
         return None
     return build_user_from_document(document)
 
 
 def insert_user_document(document: dict) -> str:
-    start_time = time.perf_counter()
-    try:
+    with trace.measure_database_call("mongo"):
         result = database.users.insert_one(document)
-    finally:
-        trace.record_database_call("mongo", trace.get_elapsed_milliseconds(start_time))
     return str(result.inserted_id)
 
 
 def delete_user_document(user_id: str) -> None:
-    start_time = time.perf_counter()
-    try:
+    with trace.measure_database_call("mongo"):
         database.users.delete_one({"_id": ObjectId(user_id)})
-    finally:
-        trace.record_database_call("mongo", trace.get_elapsed_milliseconds(start_time))
 
 
 def update_user_document(user_id: str, changes: dict) -> dict:
-    start_time = time.perf_counter()
-    try:
+    with trace.measure_database_call("mongo"):
         document = database.users.find_one_and_update(
             {"_id": ObjectId(user_id)},
             {"$set": changes},
             projection=HIDDEN_FIELDS,
             return_document=ReturnDocument.AFTER,
         )
-    finally:
-        trace.record_database_call("mongo", trace.get_elapsed_milliseconds(start_time))
     if document is None:
         raise HTTPException(status_code=404, detail="User not found")
     return build_user_from_document(document)
@@ -145,31 +129,22 @@ def create_session(user: dict) -> str:
         "username": user["username"],
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
-    start_time = time.perf_counter()
-    try:
+    with trace.measure_database_call("redis"):
         pipeline = redis_client.pipeline(transaction=True)
         pipeline.hset(build_session_key(token), mapping=session)
         pipeline.expire(build_session_key(token), SESSION_SECONDS)
         pipeline.execute()
-    finally:
-        trace.record_database_call("redis", trace.get_elapsed_milliseconds(start_time))
     return token
 
 
 def find_session(token: str) -> dict:
-    start_time = time.perf_counter()
-    try:
+    with trace.measure_database_call("redis"):
         return redis_client.hgetall(build_session_key(token))
-    finally:
-        trace.record_database_call("redis", trace.get_elapsed_milliseconds(start_time))
 
 
 def delete_session(token: str) -> None:
-    start_time = time.perf_counter()
-    try:
+    with trace.measure_database_call("redis"):
         redis_client.delete(build_session_key(token))
-    finally:
-        trace.record_database_call("redis", trace.get_elapsed_milliseconds(start_time))
 
 
 def find_user_by_session_token(token: str) -> dict | None:
@@ -183,15 +158,12 @@ def find_display_names(user_ids: list) -> dict:
     object_ids = [ObjectId(user_id) for user_id in user_ids if ObjectId.is_valid(user_id)]
     if not object_ids:
         return {}
-    start_time = time.perf_counter()
-    try:
+    with trace.measure_database_call("mongo"):
         documents = database.users.find({"_id": {"$in": object_ids}}, {"display_name": True})
         display_names = {}
         for document in documents:
             display_names[str(document["_id"])] = document["display_name"]
         return display_names
-    finally:
-        trace.record_database_call("mongo", trace.get_elapsed_milliseconds(start_time))
 
 
 def build_new_user_document(request: RegisterRequest) -> dict:

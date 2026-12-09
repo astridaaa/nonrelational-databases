@@ -1,4 +1,3 @@
-import time
 from datetime import datetime, timezone
 
 from fastapi import BackgroundTasks, HTTPException
@@ -83,23 +82,17 @@ def build_game_filter(database_id: str | None) -> dict:
 
 def find_game_page(game_filter: dict, page_settings: PageSettings) -> list:
     skipped_games = (page_settings.page - 1) * page_settings.page_size
-    start_time = time.perf_counter()
-    try:
+    with trace.measure_database_call("mongo"):
         cursor = database.games.find(game_filter, SUMMARY_FIELDS)
         cursor = cursor.sort(NEWEST_FIRST).skip(skipped_games).limit(page_settings.page_size)
         return list(cursor)
-    finally:
-        trace.record_database_call("mongo", trace.get_elapsed_milliseconds(start_time))
 
 
 def count_games(game_filter: dict) -> int:
-    start_time = time.perf_counter()
-    try:
+    with trace.measure_database_call("mongo"):
         if not game_filter:
             return database.games.estimated_document_count()
         return database.games.count_documents(game_filter)
-    finally:
-        trace.record_database_call("mongo", trace.get_elapsed_milliseconds(start_time))
 
 
 def list_games(database_id: str | None, page_settings: PageSettings) -> dict:
@@ -115,27 +108,21 @@ def list_games(database_id: str | None, page_settings: PageSettings) -> dict:
 
 
 def find_game_and_count_view(game_id: str) -> dict | None:
-    start_time = time.perf_counter()
-    try:
+    with trace.measure_database_call("mongo"):
         return database.games.find_one_and_update(
             {"_id": game_id},
             {"$inc": {"view_count": 1}},
             return_document=ReturnDocument.AFTER,
         )
-    finally:
-        trace.record_database_call("mongo", trace.get_elapsed_milliseconds(start_time))
 
 
 def add_trending_view(game_id: str) -> None:
     trending_key = build_trending_key(get_today_in_utc())
-    start_time = time.perf_counter()
-    try:
+    with trace.measure_database_call("redis"):
         pipeline = redis_client.pipeline(transaction=True)
         pipeline.zincrby(trending_key, 1, game_id)
         pipeline.expire(trending_key, TRENDING_SECONDS)
         pipeline.execute()
-    finally:
-        trace.record_database_call("redis", trace.get_elapsed_milliseconds(start_time))
 
 
 def add_trending_view_if_redis_is_up(game_id: str) -> None:
@@ -158,26 +145,21 @@ def get_game(game_id: str, viewer: dict | None, background_tasks: BackgroundTask
 
 
 def find_top_trending_game_ids(date_text: str) -> list:
-    start_time = time.perf_counter()
+    trending_key = build_trending_key(date_text)
     try:
-        trending_key = build_trending_key(date_text)
-        return redis_client.zrange(trending_key, 0, TRENDING_GAME_LIMIT - 1, desc=True, withscores=True)
+        with trace.measure_database_call("redis"):
+            return redis_client.zrange(trending_key, 0, TRENDING_GAME_LIMIT - 1, desc=True, withscores=True)
     except RedisError:
         raise HTTPException(status_code=503, detail="Trending games are not available right now")
-    finally:
-        trace.record_database_call("redis", trace.get_elapsed_milliseconds(start_time))
 
 
 def find_games_by_ids(game_ids: list) -> dict:
-    start_time = time.perf_counter()
-    try:
+    with trace.measure_database_call("mongo"):
         documents = database.games.find({"_id": {"$in": game_ids}}, SUMMARY_FIELDS)
         games_by_id = {}
         for document in documents:
             games_by_id[document["_id"]] = document
         return games_by_id
-    finally:
-        trace.record_database_call("mongo", trace.get_elapsed_milliseconds(start_time))
 
 
 def list_trending_games() -> dict:

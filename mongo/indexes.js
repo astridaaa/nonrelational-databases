@@ -8,9 +8,9 @@ db.games.createIndex({ "white.username": 1 });
 db.games.createIndex({ "black.username": 1 });
 db.games.createIndex({ speed: 1 });
 
-db.notes.createIndex({ game_id: 1 });
+db.notes.createIndex({ game_id: 1, created_at: -1, _id: -1 });
 db.notes.createIndex({ author_id: 1 });
 
-db.comments.createIndex({ note_id: 1, created_at: 1 });
+db.comments.createIndex({ note_id: 1, created_at: 1, _id: 1 });
 
 db.likes.createIndex({ note_id: 1, user_id: 1 }, { unique: true });

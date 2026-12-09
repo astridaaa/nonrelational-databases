@@ -1,5 +1,3 @@
-import time
-
 from fastapi import BackgroundTasks, HTTPException
 from redis.exceptions import RedisError
 
@@ -81,6 +79,31 @@ RETURN other.id AS other_id,
        count(mutual) AS count,
        collect(mutual {user_id: mutual.id, username: mutual.username})[0..$limit] AS items
 """
+
+ARE_FRIENDS_QUERY = """
+MATCH (author:User {id: $author_id}), (commenter:User {id: $commenter_id})
+RETURN EXISTS { MATCH (author)-[:FRIEND]-(commenter) } AS is_allowed
+"""
+
+ARE_WITHIN_TWO_FRIEND_STEPS_QUERY = """
+MATCH (author:User {id: $author_id}), (commenter:User {id: $commenter_id})
+RETURN EXISTS { MATCH (author)-[:FRIEND*1..2]-(commenter) } AS is_allowed
+"""
+
+
+def is_allowed_by_query(query: str, author_id: str, commenter_id: str) -> bool:
+    rows = run_neo4j_query(query, {"author_id": author_id, "commenter_id": commenter_id})
+    if not rows:
+        return False
+    return rows[0]["is_allowed"]
+
+
+def are_friends(author_id: str, commenter_id: str) -> bool:
+    return is_allowed_by_query(ARE_FRIENDS_QUERY, author_id, commenter_id)
+
+
+def are_within_two_friend_steps(author_id: str, commenter_id: str) -> bool:
+    return is_allowed_by_query(ARE_WITHIN_TWO_FRIEND_STEPS_QUERY, author_id, commenter_id)
 
 
 def build_short_user(row: dict, display_names: dict) -> dict:
@@ -170,24 +193,20 @@ def build_friend_lock_key(first_user_id: str, second_user_id: str) -> str:
 
 
 def take_friend_lock(lock_key: str) -> bool:
-    start_time = time.perf_counter()
     try:
-        is_taken = redis_client.set(lock_key, "locked", nx=True, ex=FRIEND_LOCK_SECONDS)
+        with trace.measure_database_call("redis"):
+            is_taken = redis_client.set(lock_key, "locked", nx=True, ex=FRIEND_LOCK_SECONDS)
     except RedisError:
         raise HTTPException(status_code=503, detail="Friend requests cannot be accepted right now, please try again")
-    finally:
-        trace.record_database_call("redis", trace.get_elapsed_milliseconds(start_time))
     return bool(is_taken)
 
 
 def release_friend_lock(lock_key: str) -> None:
-    start_time = time.perf_counter()
     try:
-        redis_client.delete(lock_key)
+        with trace.measure_database_call("redis"):
+            redis_client.delete(lock_key)
     except RedisError:
         return None
-    finally:
-        trace.record_database_call("redis", trace.get_elapsed_milliseconds(start_time))
 
 
 def accept_friend_request(user: dict, requester_id: str, background_tasks: BackgroundTasks) -> dict:

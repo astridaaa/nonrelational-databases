@@ -1,4 +1,6 @@
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from contextvars import ContextVar
 
 from fastapi import Request, Response
@@ -39,6 +41,15 @@ def build_database_trace_text(database_calls: dict) -> str:
 
 def get_elapsed_milliseconds(start_time: float) -> int:
     return round((time.perf_counter() - start_time) * 1000)
+
+
+@contextmanager
+def measure_database_call(database_name: str) -> Iterator[None]:
+    start_time = time.perf_counter()
+    try:
+        yield
+    finally:
+        record_database_call(database_name, get_elapsed_milliseconds(start_time))
 
 
 async def add_trace_headers(request: Request, call_next) -> Response:

@@ -1,5 +1,3 @@
-import time
-
 from neo4j import GraphDatabase
 
 from app import settings, trace
@@ -26,9 +24,6 @@ def create_neo4j_constraints() -> None:
 
 
 def run_neo4j_query(query: str, parameters: dict) -> list[dict]:
-    start_time = time.perf_counter()
-    try:
+    with trace.measure_database_call("neo4j"):
         result = neo4j_driver.execute_query(query, parameters)
-    finally:
-        trace.record_database_call("neo4j", trace.get_elapsed_milliseconds(start_time))
     return [record.data() for record in result.records]

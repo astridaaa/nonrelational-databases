@@ -1,5 +1,3 @@
-import time
-
 from neo4j.exceptions import DriverError, Neo4jError
 from pymongo.errors import PyMongoError
 from redis.exceptions import RedisError
@@ -11,36 +9,30 @@ from app.db.redis_client import redis_client
 
 
 def is_mongo_reachable() -> bool:
-    start_time = time.perf_counter()
-    is_reachable = True
     try:
-        database.command("ping")
+        with trace.measure_database_call("mongo"):
+            database.command("ping")
     except PyMongoError:
-        is_reachable = False
-    trace.record_database_call("mongo", trace.get_elapsed_milliseconds(start_time))
-    return is_reachable
+        return False
+    return True
 
 
 def is_redis_reachable() -> bool:
-    start_time = time.perf_counter()
-    is_reachable = True
     try:
-        redis_client.ping()
+        with trace.measure_database_call("redis"):
+            redis_client.ping()
     except RedisError:
-        is_reachable = False
-    trace.record_database_call("redis", trace.get_elapsed_milliseconds(start_time))
-    return is_reachable
+        return False
+    return True
 
 
 def is_neo4j_reachable() -> bool:
-    start_time = time.perf_counter()
-    is_reachable = True
     try:
-        neo4j_driver.verify_connectivity()
+        with trace.measure_database_call("neo4j"):
+            neo4j_driver.verify_connectivity()
     except (DriverError, Neo4jError, ValueError):
-        is_reachable = False
-    trace.record_database_call("neo4j", trace.get_elapsed_milliseconds(start_time))
-    return is_reachable
+        return False
+    return True
 
 
 def describe_status(is_reachable: bool) -> str:

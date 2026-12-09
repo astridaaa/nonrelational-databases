@@ -1,6 +1,5 @@
 import json
 import threading
-import time
 
 import chess
 import chess.engine
@@ -37,25 +36,20 @@ def build_evaluation_cache_key(position_key: str) -> str:
 
 
 def read_cached_evaluation(position_key: str) -> dict | None:
-    start_time = time.perf_counter()
-    try:
+    with trace.measure_database_call("redis"):
         cached_text = redis_client.get(build_evaluation_cache_key(position_key))
-    finally:
-        trace.record_database_call("redis", trace.get_elapsed_milliseconds(start_time))
     if cached_text is None:
         return None
     return json.loads(cached_text)
 
 
 def save_evaluation_to_cache(position_key: str, evaluation: dict) -> None:
-    start_time = time.perf_counter()
+    cache_key = build_evaluation_cache_key(position_key)
     try:
-        cache_key = build_evaluation_cache_key(position_key)
-        redis_client.set(cache_key, json.dumps(evaluation), ex=EVALUATION_CACHE_SECONDS)
+        with trace.measure_database_call("redis"):
+            redis_client.set(cache_key, json.dumps(evaluation), ex=EVALUATION_CACHE_SECONDS)
     except RedisError:
         return None
-    finally:
-        trace.record_database_call("redis", trace.get_elapsed_milliseconds(start_time))
 
 
 def build_evaluation_from_score(score: chess.engine.Score) -> dict:
@@ -74,16 +68,14 @@ def run_engine(board: chess.Board) -> dict:
 
 
 def analyse_with_engine(board: chess.Board) -> dict:
-    start_time = time.perf_counter()
-    is_slot_free = engine_slots.acquire(timeout=ENGINE_WAIT_SECONDS)
-    if not is_slot_free:
-        trace.record_database_call("stockfish", trace.get_elapsed_milliseconds(start_time))
-        raise HTTPException(status_code=503, detail="The chess engine is busy, please try again")
-    try:
-        return run_engine(board)
-    finally:
-        engine_slots.release()
-        trace.record_database_call("stockfish", trace.get_elapsed_milliseconds(start_time))
+    with trace.measure_database_call("stockfish"):
+        is_slot_free = engine_slots.acquire(timeout=ENGINE_WAIT_SECONDS)
+        if not is_slot_free:
+            raise HTTPException(status_code=503, detail="The chess engine is busy, please try again")
+        try:
+            return run_engine(board)
+        finally:
+            engine_slots.release()
 
 
 def get_position_evaluation(fen: str) -> dict:
