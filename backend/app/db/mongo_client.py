@@ -1,27 +1,23 @@
-from pymongo import ASCENDING, MongoClient
+from datetime import datetime, timezone
+
+from pymongo import MongoClient
 
 from app import settings
 
 DATABASE_NAME = "chessgraph"
 MONGO_TIMEOUT_MILLISECONDS = 2000
+MICROSECONDS_PER_MILLISECOND = 1000
 
-mongo_client = MongoClient(settings.MONGO_URL, serverSelectionTimeoutMS=MONGO_TIMEOUT_MILLISECONDS)
+mongo_client = MongoClient(
+    settings.MONGO_URL,
+    serverSelectionTimeoutMS=MONGO_TIMEOUT_MILLISECONDS,
+    connectTimeoutMS=MONGO_TIMEOUT_MILLISECONDS,
+    tz_aware=True,
+)
 database = mongo_client[DATABASE_NAME]
 
 
-def create_mongo_indexes() -> None:
-    database.users.create_index("username", unique=True)
-    database.users.create_index("email", unique=True)
-
-    database.games.create_index([("database_id", ASCENDING), ("played_at", ASCENDING)])
-    database.games.create_index("eco_code")
-    database.games.create_index("white.username")
-    database.games.create_index("black.username")
-    database.games.create_index("speed")
-
-    database.notes.create_index("game_id")
-    database.notes.create_index("author_id")
-
-    database.comments.create_index([("note_id", ASCENDING), ("created_at", ASCENDING)])
-
-    database.likes.create_index([("note_id", ASCENDING), ("user_id", ASCENDING)], unique=True)
+def get_time_as_stored_in_mongo() -> datetime:
+    now = datetime.now(timezone.utc)
+    whole_milliseconds = now.microsecond // MICROSECONDS_PER_MILLISECOND * MICROSECONDS_PER_MILLISECOND
+    return now.replace(microsecond=whole_milliseconds)
