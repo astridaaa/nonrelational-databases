@@ -7,6 +7,7 @@ export const CLUBS_PAGE = "clubs";
 export const CLUB_PAGE = "club";
 export const LEADERBOARD_PAGE = "leaderboard";
 export const MY_DATA_PAGE = "my-data";
+export const SEARCH_PAGE = "search";
 
 const HASH_PREFIX = "#/";
 

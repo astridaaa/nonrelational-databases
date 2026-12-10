@@ -127,6 +127,33 @@ export function get_engine_evaluation(fen) {
   return send_request("GET", `/engine/evaluation?${build_query({ fen: fen })}`);
 }
 
+export function list_game_databases() {
+  return send_request("GET", "/game-databases");
+}
+
+function build_filled_query(values) {
+  const filled_values = {};
+  for (const [name, value] of Object.entries(values)) {
+    if (value !== "" && value !== null && value !== undefined) {
+      filled_values[name] = value;
+    }
+  }
+  return build_query(filled_values);
+}
+
+export function search_items(query, search_type, filters, page, page_size) {
+  const values = { ...filters, query: query, type: search_type, page: page, page_size: page_size };
+  return send_request("GET", `/search?${build_filled_query(values)}`);
+}
+
+export function get_search_suggestions(query, search_type) {
+  return send_request("GET", `/search/suggestions?${build_query({ query: query, type: search_type })}`);
+}
+
+export function get_opening_explorer(fen, database_id) {
+  return send_request("GET", `/openings/explorer?${build_query({ fen: fen, database_id: database_id })}`);
+}
+
 export function list_game_notes(game_id, page, page_size) {
   const query = build_page_query(page, page_size);
   return send_request("GET", build_id_path("/games", game_id, `/notes?${query}`));
