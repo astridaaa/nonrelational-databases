@@ -10,10 +10,11 @@ from redis.exceptions import TimeoutError as RedisTimeoutError
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app import settings, trace
-from app.db import neo4j_client
+from app.db import neo4j_client, search_client
 from app.routers import accounts, clubs, engine, friends, games, health, leaderboard, notes
 
 neo4j_client.create_neo4j_constraints()
+search_client.create_search_indexes()
 
 app = FastAPI(
     title=settings.APP_TITLE,

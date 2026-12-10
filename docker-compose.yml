@@ -1,6 +1,7 @@
 services:
   mongo:
     image: mongo:8.0
+    command: ["--wiredTigerCacheSizeGB", "1"]
     ports:
       - "127.0.0.1:27017:27017"
     volumes:
@@ -70,6 +71,7 @@ services:
 
   backend:
     build: ./backend
+    image: chessgraph-backend
     ports:
       - "8000:8000"
     environment:
@@ -99,6 +101,20 @@ services:
     volumes:
       - ./frontend:/app
       - /app/node_modules
+
+  importer:
+    image: chessgraph-backend
+    pull_policy: never
+    profiles: ["import"]
+    entrypoint: ["python", "-m", "app.importer.import_lichess", "/data/lichess_db_standard_rated_2018-01.pgn.zst"]
+    command: []
+    environment:
+      NEO4J_PASSWORD: chessgraph-dev
+    volumes:
+      - ./data:/data:ro
+    depends_on:
+      backend:
+        condition: service_healthy
 
 volumes:
   mongo_data:

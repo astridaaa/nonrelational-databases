@@ -46,3 +46,20 @@ Every demo user has the development password `chessgraph-demo`.
 | `marta` | Has 5 friends and moderates Vilnius Blitz Night. |
 | `noah` | Invited to the Caro-Kann Club and waiting for Anna to accept his friend request. |
 | `felix` | Linked to the player `demo_player_07`, top of the Vilnius Blitz Night blitz leaderboard. |
+
+## Lichess import
+
+Download a Lichess file (for example `lichess_db_standard_rated_2018-01.pgn.zst` from https://database.lichess.org) into the `data/` folder, start the backend, then import:
+
+```
+docker compose up -d --build backend
+docker compose run --rm importer
+docker compose run --rm -e IMPORT_GAME_LIMIT=100000 importer
+docker compose run --rm importer --reset
+```
+
+- The importer reads `data/lichess_db_standard_rated_2018-01.pgn.zst` as a stream and stops after `IMPORT_GAME_LIMIT` kept games (5000 by default). A partly downloaded file is fine: the import stops cleanly where the file ends.
+- Only games with Stockfish evaluations (`%eval`), at least 10 half-moves, a result, both ratings and a bullet, blitz, rapid or classical time control are kept.
+- Running it again adds only games that are not in MongoDB yet, so nothing is counted twice.
+- `--reset` first deletes all Lichess data (games, players, their search documents, the Lichess opening graph and `PLAYED_AGAINST`) and then imports again. The demo data is never touched. `docker compose run --rm -e IMPORT_GAME_LIMIT=0 importer --reset` only deletes.
+- The importer uses the backend image, so rebuild the backend (`docker compose up -d --build backend`) after changing the code.

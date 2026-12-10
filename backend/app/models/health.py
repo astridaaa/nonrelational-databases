@@ -10,3 +10,4 @@ class HealthResponse(BaseModel):
     mongo: DatabaseStatus
     redis: DatabaseStatus
     neo4j: DatabaseStatus
+    elasticsearch: DatabaseStatus
