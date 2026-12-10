@@ -1204,3 +1204,13 @@ mark {
     padding: 4px;
   }
 }
+
+.reports_page .card_section {
+  margin-bottom: var(--space-large);
+}
+
+.player_lookup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-small);
+}

@@ -30,7 +30,7 @@ INDEX_SETTINGS = {
         },
         "analyzer": {
             "suggestion_analyzer": {"type": "custom", "tokenizer": "suggestion_tokenizer", "filter": ["lowercase"]},
-            "suggestion_search_analyzer": {"type": "custom", "tokenizer": "word_tokenizer", "filter": ["lowercase"]},
+            "word_analyzer": {"type": "custom", "tokenizer": "word_tokenizer", "filter": ["lowercase"]},
             "moves_analyzer": {"type": "custom", "tokenizer": "whitespace", "filter": ["lowercase"]},
         },
     },
@@ -45,12 +45,13 @@ MOVES_TEXT = {"type": "text", "analyzer": "moves_analyzer"}
 
 NAME_TEXT = {
     "type": "text",
+    "analyzer": "word_analyzer",
     "fields": {
         "keyword": KEYWORD,
         "suggest": {
             "type": "text",
             "analyzer": "suggestion_analyzer",
-            "search_analyzer": "suggestion_search_analyzer",
+            "search_analyzer": "word_analyzer",
         },
     },
 }

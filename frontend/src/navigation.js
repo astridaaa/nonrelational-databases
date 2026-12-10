@@ -9,6 +9,7 @@ export const LEADERBOARD_PAGE = "leaderboard";
 export const MY_DATA_PAGE = "my-data";
 export const SEARCH_PAGE = "search";
 export const PLAYER_PAGE = "player";
+export const REPORTS_PAGE = "reports";
 
 const HASH_PREFIX = "#/";
 
