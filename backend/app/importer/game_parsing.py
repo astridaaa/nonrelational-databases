@@ -1,4 +1,5 @@
 import io
+from collections.abc import Iterator
 from datetime import datetime, timezone
 
 import chess
@@ -17,6 +18,14 @@ def parse_game(text: str) -> chess.pgn.Game | None:
     if game is None or game.errors:
         return None
     return game
+
+
+def read_games(text: str) -> Iterator[chess.pgn.Game]:
+    stream = io.StringIO(text)
+    game = chess.pgn.read_game(stream)
+    while game is not None:
+        yield game
+        game = chess.pgn.read_game(stream)
 
 
 def read_optional_header(headers: chess.pgn.Headers, name: str) -> str | None:

@@ -6,6 +6,7 @@ import UnderTheHoodPanel from "./components/UnderTheHoodPanel.jsx";
 import {
   CLUBS_PAGE,
   CLUB_PAGE,
+  DATABASES_PAGE,
   FRIENDS_PAGE,
   GAMES_PAGE,
   GAME_PAGE,
@@ -22,6 +23,7 @@ import {
 } from "./navigation.js";
 import ClubPage from "./pages/ClubPage.jsx";
 import ClubsPage from "./pages/ClubsPage.jsx";
+import DatabasesPage from "./pages/DatabasesPage.jsx";
 import FriendsPage from "./pages/FriendsPage.jsx";
 import GamePage from "./pages/GamePage.jsx";
 import GamesPage from "./pages/GamesPage.jsx";
@@ -48,6 +50,7 @@ const pages = {
   [SEARCH_PAGE]: { component: SearchPage, needs_login: false },
   [PLAYER_PAGE]: { component: PlayerPage, needs_login: false },
   [REPORTS_PAGE]: { component: ReportsPage, needs_login: false },
+  [DATABASES_PAGE]: { component: DatabasesPage, needs_login: false },
 };
 
 function choose_page(hash_page, current_user) {

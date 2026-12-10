@@ -10,6 +10,7 @@ export const MY_DATA_PAGE = "my-data";
 export const SEARCH_PAGE = "search";
 export const PLAYER_PAGE = "player";
 export const REPORTS_PAGE = "reports";
+export const DATABASES_PAGE = "databases";
 
 const HASH_PREFIX = "#/";
 

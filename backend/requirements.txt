@@ -8,3 +8,4 @@ neo4j>=5.26,<6.0
 bcrypt>=4.2,<6.0
 elasticsearch>=8.15,<9.0
 zstandard>=0.22,<1.0
+python-multipart>=0.0.9,<1.0

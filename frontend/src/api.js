@@ -77,14 +77,21 @@ function build_error(answer, status) {
   return error;
 }
 
+function encode_body(body) {
+  if (body === undefined || body instanceof FormData) {
+    return body;
+  }
+  return JSON.stringify(body);
+}
+
 async function send_request(method, path, body) {
-  const has_body = body !== undefined;
+  const has_json_body = body !== undefined && !(body instanceof FormData);
   let response;
   try {
     response = await fetch(API_BASE_URL + path, {
       method: method,
-      headers: build_headers(has_body),
-      body: has_body ? JSON.stringify(body) : undefined,
+      headers: build_headers(has_json_body),
+      body: encode_body(body),
     });
   } catch {
     throw new Error(SERVER_NOT_REACHABLE_MESSAGE);
@@ -142,6 +149,16 @@ export function get_engine_evaluation(fen) {
 
 export function list_game_databases() {
   return send_request("GET", "/game-databases");
+}
+
+export function create_game_database(name) {
+  return send_request("POST", "/game-databases", { name: name });
+}
+
+export function upload_pgn_file(database_id, file) {
+  const form_data = new FormData();
+  form_data.append("file", file);
+  return send_request("POST", build_id_path("/game-databases", database_id, "/pgn-uploads"), form_data);
 }
 
 function build_filled_query(values) {

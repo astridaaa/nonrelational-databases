@@ -1,5 +1,5 @@
 import io
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 
 import zstandard
 
@@ -17,12 +17,16 @@ def read_text_lines(file_path: str, progress: dict) -> Iterator[str]:
             progress["stop_reason"] = f"the file breaks off here ({error})"
 
 
-def read_game_texts(file_path: str, progress: dict) -> Iterator[str]:
+def split_game_texts(lines: Iterable[str]) -> Iterator[str]:
     game_lines = []
-    for line in read_text_lines(file_path, progress):
+    for line in lines:
         if line.startswith(GAME_START) and game_lines:
             yield "".join(game_lines)
             game_lines = []
         game_lines.append(line)
     if game_lines:
         yield "".join(game_lines)
+
+
+def read_game_texts(file_path: str, progress: dict) -> Iterator[str]:
+    yield from split_game_texts(read_text_lines(file_path, progress))

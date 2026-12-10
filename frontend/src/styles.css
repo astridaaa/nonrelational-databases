@@ -1304,3 +1304,42 @@ mark {
   padding: 0;
   list-style: none;
 }
+
+.databases_page .card_section {
+  margin-bottom: var(--space-large);
+}
+
+.database_form,
+.upload_form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-small);
+}
+
+.database_form .field {
+  flex: 1 1 240px;
+}
+
+.database_form .error,
+.upload_form .error {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.upload_form {
+  flex-basis: 100%;
+  align-items: center;
+}
+
+.status_importing {
+  color: var(--color-text);
+  background: var(--color-focus);
+  border-color: var(--color-focus);
+}
+
+.status_failed {
+  color: var(--color-error);
+  background: var(--color-error-background);
+  border-color: var(--color-error);
+}
