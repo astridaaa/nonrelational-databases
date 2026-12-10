@@ -48,7 +48,7 @@ export default function AnalysisBoard() {
       <div className="analysis_side">
         <DatabaseSelect database_id={database_id} on_change={set_database_id} />
         <FollowUpList explorer={explorer} on_play_move={play_move} />
-        <MoveList moves={line.moves} current_ply={line.current_ply} last_ply={last_ply} on_change_ply={show_ply} />
+        {line.moves.length > 0 && <MoveList moves={line.moves} current_ply={line.current_ply} last_ply={last_ply} on_change_ply={show_ply} />}
       </div>
     </div>
   );

@@ -291,3 +291,27 @@ export function list_trending_games() {
 export function get_my_data() {
   return send_request("GET", "/me/export");
 }
+
+export function get_player(username) {
+  return send_request("GET", build_id_path("/players", username, ""));
+}
+
+export function list_player_games(username, page, page_size) {
+  return send_request("GET", build_id_path("/players", username, `/games?${build_page_query(page, page_size)}`));
+}
+
+export function get_player_statistics(username) {
+  return send_request("GET", build_id_path("/players", username, "/statistics"));
+}
+
+export function get_win_rate_by_opening(player) {
+  return send_request("GET", `/reports/win-rate-by-opening?${build_query({ player: player })}`);
+}
+
+export function get_rating_history(player, speed, interval) {
+  return send_request("GET", `/reports/rating-history?${build_query({ player: player, speed: speed, interval: interval })}`);
+}
+
+export function get_accuracy_report(player, group_by) {
+  return send_request("GET", `/reports/accuracy?${build_filled_query({ player: player, group_by: group_by })}`);
+}

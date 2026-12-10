@@ -1,0 +1,11 @@
+export const CHART_COLOR = "#2f5d8a";
+export const GRID_COLOR = "#e5e8eb";
+export const AXIS_COLOR = "#59636e";
+export const CHART_HEIGHT = 260;
+export const CHART_MARGIN = { top: 8, right: 16, bottom: 4, left: 0 };
+export const AXIS_TICK = { fill: AXIS_COLOR, fontSize: 12 };
+export const AXIS_LINE = { stroke: "#d0d7de" };
+export const LINE_DOT = { r: 4, strokeWidth: 2, fill: "#ffffff" };
+export const ACTIVE_LINE_DOT = { r: 6 };
+export const BAR_CORNERS = [4, 4, 0, 0];
+export const BAR_MAX_WIDTH = 48;
