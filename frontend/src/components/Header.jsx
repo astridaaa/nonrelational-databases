@@ -1,5 +1,5 @@
 import { clear_token, logout_user } from "../api.js";
-import { CLUBS_PAGE, CLUB_PAGE, FRIENDS_PAGE, GAMES_PAGE, GAME_PAGE, HOME_PAGE, LEADERBOARD_PAGE, LOGIN_PAGE, MY_DATA_PAGE, go_to_page } from "../navigation.js";
+import { CLUBS_PAGE, CLUB_PAGE, FRIENDS_PAGE, GAMES_PAGE, GAME_PAGE, HOME_PAGE, LEADERBOARD_PAGE, LOGIN_PAGE, MY_DATA_PAGE, SEARCH_PAGE, go_to_page } from "../navigation.js";
 
 function log_out(on_logged_out) {
   logout_user()
@@ -22,6 +22,7 @@ export default function Header({ current_user, page_name, on_logged_out }) {
       <nav className="navigation">
         <a className={build_link_class([HOME_PAGE], page_name)} href="#/home">Home</a>
         <a className={build_link_class([GAMES_PAGE, GAME_PAGE], page_name)} href="#/games">Games</a>
+        <a className={build_link_class([SEARCH_PAGE], page_name)} href="#/search">Search</a>
         {current_user && <a className={build_link_class([FRIENDS_PAGE], page_name)} href="#/friends">Friends</a>}
         {current_user && <a className={build_link_class([CLUBS_PAGE, CLUB_PAGE], page_name)} href="#/clubs">Clubs</a>}
         <a className={build_link_class([LEADERBOARD_PAGE], page_name)} href="#/leaderboard">Leaderboard</a>

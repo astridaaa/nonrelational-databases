@@ -3,10 +3,17 @@ from elasticsearch import BadRequestError, Elasticsearch
 from app import settings
 
 SEARCH_TIMEOUT_SECONDS = 5
+INDEX_ADMIN_TIMEOUT_SECONDS = 60
+SEARCH_RETRY_COUNT = 0
 SUGGESTION_MIN_LETTERS = 2
 SUGGESTION_MAX_LETTERS = 20
 
-search_client = Elasticsearch(settings.ELASTICSEARCH_URL, request_timeout=SEARCH_TIMEOUT_SECONDS)
+search_client = Elasticsearch(
+    settings.ELASTICSEARCH_URL,
+    request_timeout=SEARCH_TIMEOUT_SECONDS,
+    max_retries=SEARCH_RETRY_COUNT,
+)
+index_admin_client = search_client.options(request_timeout=INDEX_ADMIN_TIMEOUT_SECONDS)
 
 INDEX_SETTINGS = {
     "number_of_shards": 1,
@@ -134,7 +141,7 @@ INDEX_FIELDS = {
 def create_search_index(index_name: str, fields: dict) -> None:
     mappings = {"dynamic": "strict", "properties": fields}
     try:
-        search_client.indices.create(index=index_name, settings=INDEX_SETTINGS, mappings=mappings)
+        index_admin_client.indices.create(index=index_name, settings=INDEX_SETTINGS, mappings=mappings)
     except BadRequestError as error:
         if error.error != "resource_already_exists_exception":
             raise
@@ -143,7 +150,7 @@ def create_search_index(index_name: str, fields: dict) -> None:
 def create_search_indexes() -> list[str]:
     created_names = []
     for index_name, fields in INDEX_FIELDS.items():
-        if search_client.indices.exists(index=index_name):
+        if index_admin_client.indices.exists(index=index_name):
             continue
         create_search_index(index_name, fields)
         created_names.append(index_name)

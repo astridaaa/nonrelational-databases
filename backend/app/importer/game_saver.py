@@ -8,12 +8,16 @@ from app.db.search_client import search_client
 
 IMPORT_BATCH_SIZE = 1000
 IMPORT_SEARCH_TIMEOUT_SECONDS = 120
+IMPORT_SEARCH_RETRY_COUNT = 3
 OPENING_ROWS_PER_QUERY = 5000
 DUPLICATE_KEY_CODE = 11000
 REDIS_SCAN_COUNT = 1000
 RESULT_COUNTERS = {"1-0": "white_wins", "1/2-1/2": "draws", "0-1": "black_wins"}
 
-import_search_client = search_client.options(request_timeout=IMPORT_SEARCH_TIMEOUT_SECONDS)
+import_search_client = search_client.options(
+    request_timeout=IMPORT_SEARCH_TIMEOUT_SECONDS,
+    max_retries=IMPORT_SEARCH_RETRY_COUNT,
+)
 
 SAVE_OPENING_MOVES_QUERY = """
 UNWIND $rows AS row

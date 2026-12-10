@@ -18,7 +18,7 @@ function load_game_databases(set_game_databases, set_error_message) {
   return load_into_state(send_request, set_game_databases, set_error_message);
 }
 
-export default function DatabaseSelect({ database_id, on_change }) {
+export default function DatabaseSelect({ database_id, on_change, any_label }) {
   const [game_databases, set_game_databases] = useState([]);
   const [error_message, set_error_message] = useState("");
   useEffect(() => load_game_databases(set_game_databases, set_error_message), []);
@@ -27,6 +27,7 @@ export default function DatabaseSelect({ database_id, on_change }) {
       <label className="inline_field">
         Game database
         <select value={database_id} onChange={(event) => on_change(event.target.value)}>
+          {any_label && <option value="">{any_label}</option>}
           {game_databases.map((game_database) => (
             <option key={game_database.id} value={game_database.id}>{format_database_option(game_database)}</option>
           ))}

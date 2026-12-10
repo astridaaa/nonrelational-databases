@@ -1,3 +1,5 @@
+from elasticsearch import ConnectionError as SearchConnectionError
+from elasticsearch import ConnectionTimeout as SearchConnectionTimeout
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
@@ -11,7 +13,19 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 from app import settings, trace
 from app.db import neo4j_client, search_client
-from app.routers import accounts, clubs, engine, friends, game_databases, games, health, leaderboard, notes, openings
+from app.routers import (
+    accounts,
+    clubs,
+    engine,
+    friends,
+    game_databases,
+    games,
+    health,
+    leaderboard,
+    notes,
+    openings,
+    search,
+)
 
 neo4j_client.create_neo4j_constraints()
 search_client.create_search_indexes()
@@ -61,6 +75,10 @@ def answer_redis_unavailable(request: Request, error: Exception) -> JSONResponse
     return JSONResponse(status_code=503, content={"detail": "Redis is not available right now, please try again"})
 
 
+def answer_elasticsearch_unavailable(request: Request, error: Exception) -> JSONResponse:
+    return JSONResponse(status_code=503, content={"detail": "Elasticsearch is not available right now, please try again"})
+
+
 def replace_validation_answer(operation: dict) -> None:
     responses = operation.get("responses", {})
     if "422" not in responses:
@@ -88,6 +106,8 @@ app.add_exception_handler(ServiceUnavailable, answer_neo4j_unavailable)
 app.add_exception_handler(SessionExpired, answer_neo4j_unavailable)
 app.add_exception_handler(RedisConnectionError, answer_redis_unavailable)
 app.add_exception_handler(RedisTimeoutError, answer_redis_unavailable)
+app.add_exception_handler(SearchConnectionError, answer_elasticsearch_unavailable)
+app.add_exception_handler(SearchConnectionTimeout, answer_elasticsearch_unavailable)
 app.openapi = build_openapi_schema
 app.add_middleware(BaseHTTPMiddleware, dispatch=trace.add_trace_headers)
 app.add_middleware(
@@ -109,6 +129,7 @@ all_routers = [
     engine.router,
     game_databases.router,
     openings.router,
+    search.router,
 ]
 for router in all_routers:
     app.include_router(router, prefix=settings.API_PREFIX)
