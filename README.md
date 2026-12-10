@@ -1,119 +1,199 @@
-# nonrelational-databases
+# ChessGraph
 
-## Start
+A chess analysis and study platform. Set up any position on the board and see which moves were played from it, who went on to win, what Stockfish thinks and which games reached it.
 
-Start every service (databases, backend and frontend) with Docker:
+## Features
 
+- **Analysis board:** move statistics, a Stockfish evaluation bar and the games with the same position.
+- **Games:** browse, replay and search them, or upload your own PGN files.
+- **Social:** notes on games, comments, likes, friends and chess clubs.
+- **Statistics:** player pages, rating leaderboards and reports.
+
+## Tech stack
+
+- Python 3.12 and FastAPI (backend)
+- React and Vite (frontend)
+- MongoDB, Neo4j, Redis, Elasticsearch
+- Stockfish 17 and python-chess
+- Docker 
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser["Browser (React)"] <-->|REST + JSON| Backend["Backend (FastAPI)"]
+    Backend <--> MongoDB[(MongoDB)]
+    Backend <--> Neo4j[(Neo4j)]
+    Backend <--> Redis[(Redis)]
+    Backend <--> Elasticsearch[(Elasticsearch)]
+    Backend <--> Stockfish
 ```
-docker compose up -d --build
+
+| Database | What it does here |
+| --- | --- |
+| MongoDB | Main data: users, games, notes, comments, likes, clubs |
+| Neo4j | Relationships: friends, club members, the opening graph |
+| Redis | Login sessions, cache, leaderboards, rate limits, locks |
+| Elasticsearch | Full-text search, events and reports |
+
+## Data model
+
+### MongoDB
+
+```mermaid
+erDiagram
+    game_databases ||--o{ games : contains
+    players }o--o{ games : "plays in"
+    users ||--o{ notes : writes
+    games ||--o{ notes : has
+    notes ||--o{ comments : has
+    notes ||--o{ likes : has
+    users ||--o{ comments : writes
+    users ||--o{ likes : gives
+    users ||--o{ clubs : owns
+
+    users {
+        string username
+        string email
+        string password_hash
+        string player_username
+    }
+    games {
+        string database_id
+        object white
+        object black
+        string result
+        string opening_name
+        array moves
+        array position_keys
+        array evaluations
+    }
+    players {
+        string username
+        object ratings
+        int games_count
+    }
+    game_databases {
+        string name
+        string source
+        string status
+    }
+    notes {
+        string game_id
+        string author_id
+        string text
+        string comment_policy
+    }
+    comments {
+        string note_id
+        string author_id
+        string text
+    }
+    likes {
+        string note_id
+        string user_id
+    }
+    clubs {
+        string name
+        string visibility
+        string owner_id
+    }
 ```
+
+### Neo4j
+
+```mermaid
+flowchart LR
+    user((User)) ---|"FRIEND, FRIEND_REQUEST"| friend((User))
+    user -->|"MEMBER_OF, JOIN_REQUEST, INVITED"| club((Club))
+    user -->|PLAYS_AS| player((Player))
+    player ---|PLAYED_AGAINST| opponent((Player))
+    before((Position)) -->|"MOVE (games, wins, draws)"| after((Position))
+```
+
+A position is one node, however it was reached, so different move orders share their statistics.
+
+### Redis
+
+| Keys | Holds |
+| --- | --- |
+| `session:*` | Logged in users |
+| `cache:*` | Ready answers: openings, evaluations, search, reports |
+| `leaderboard:rating:*`, `trending:games:*` | Sorted sets for rankings |
+| `rate_limit:*` | Attempts per minute |
+| `lock:*` | One action at a time |
+
+### Elasticsearch
+
+| Indexes | Used for |
+| --- | --- |
+| `games`, `players`, `users`, `clubs`, `notes` | Search |
+| `player_games` | Player reports |
+| `events` | Activity reports |
+
+Every field, index and key is listed in [docs/data-model.md](docs/data-model.md).
+
+## Getting started
+
+You only need Docker Desktop, with at least 8 GB of memory.
+
+1. Start everything:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+2. Add demo users, clubs, notes and the events for the reports:
+
+   ```bash
+   docker compose run --rm backend python -m app.scripts.seed_demo
+   ```
+
+   ```bash
+   docker compose run --rm backend python -m app.scripts.seed_events
+   ```
+
+3. Optional: import real games. Download `lichess_db_standard_rated_2018-01.pgn.zst` from [database.lichess.org](https://database.lichess.org) into `data/`, then run:
+
+   ```bash
+   docker compose run --rm importer
+   ```
+
+   This imports 5000 games. For more, see [docs/running.md](docs/running.md).
+
+Then open:
 
 - App: http://localhost:5173
 - API documentation (Swagger): http://localhost:8000/docs
-- Project documents: [architecture](docs/architecture.md), [data model](docs/data-model.md), [API](docs/api.md), [presentation](docs/presentation.md)
 
-To log in as a demo user, fill the demo data first (see below), then log in as `anna` with the password `chessgraph-demo`.
+Log in as `anna` with the password `chessgraph-demo`. All demo data is generated for testing.
 
-## Updating after a pull
+## Tests
 
-If a pull adds or changes frontend packages (`frontend/package.json`), rebuild the frontend with a new `node_modules` volume:
-
-```
-docker compose up -d --build -V frontend
-```
-
-A plain `docker compose up -d --build` keeps the old `node_modules` volume, so the new packages are missing and the frontend fails to start.
-
-## Pages
-
-- Login: log in or register.
-- Home (analysis board): the explorer of the chosen game database and, under it, the games that reached the position on the board (any move order), 10 per page. Clicking one opens it at that position.
-- Games and game page: the demo games; a game page replays the moves (Left and Right arrow keys, Home and End), shows the Stockfish evaluation, the games of its database that reached the current position (this game is marked "open now") and the notes with comments and likes. `#/game/{id}/{ply}` opens a game at a half-move.
-- Friends: friend requests, friends with mutual friends, and suggestions. `anna` has 4 incoming requests, `clara` has suggestions.
-- Clubs: public clubs, my clubs, invitations and a form to create a club; a club page shows members, join requests, invitations and a rating leaderboard. `lukas` owns the public Vilnius Blitz Night, `piotr` the private Masters Analysis Circle, `anna` the Caro-Kann Club, to which `noah` is invited.
-- Leaderboard: the top 50 players per speed and today's 10 most viewed games. The demo players (`demo_player_01` to `demo_player_10`) are generated test data with invented ratings.
-- Reports: activity over time, community averages, actions by age group and by writers, game length and accuracy by opening; a player name box opens the player page.
-- My data: download my notes, comments and likes as one JSON file.
-
-## Demo data
-
-Fill the databases with a small demo set (50 users, friendships, clubs, notes, comments, likes, 10 players and 8 famous games in the game database "Demo uploads"):
-
-```
-docker compose run --rm backend python -m app.scripts.seed_demo
-docker compose run --rm backend python -m app.scripts.seed_demo --reset
-```
-
-Without `--reset` the script only adds what is missing, so running it twice changes nothing. `--reset` first deletes all demo data and then creates it again: the demo users with their notes, comments, likes, friendships, requests and sessions, the demo clubs, games, players, the game database `demo`, their trending entries and club leaderboard caches. Other users and their data are never touched. Demo data is marked: emails end in `@demo.chessgraph.test`, games are `demo_game_01` to `demo_game_08`, players `demo_player_01` to `demo_player_10`.
-
-Every demo user has the development password `chessgraph-demo`.
-
-| User     | Shows                                                                                                                                                                |
-| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `anna`   | The author. Has a note with each comment policy on the Morphy Opera game (`demo_game_01`), owns the Caro-Kann Club, has 4 incoming friend requests.                  |
-| `boris`  | Anna's friend: may comment on her everyone, friends and friends of friends notes.                                                                                    |
-| `clara`  | Boris's friend, not Anna's: may comment on Anna's friends of friends note, refused on the friends note. Has friend suggestions and Boris as mutual friend with Anna. |
-| `dmitri` | A stranger to all three: refused on every note of Anna except the everyone note.                                                                                     |
-| `lukas`  | Owner of the public club Vilnius Blitz Night, whose club leaderboard ranks 5 members.                                                                                |
-| `piotr`  | Owner of the private club Masters Analysis Circle.                                                                                                                   |
-| `marta`  | Has 5 friends and moderates Vilnius Blitz Night.                                                                                                                     |
-| `noah`   | Invited to the Caro-Kann Club and waiting for Anna to accept his friend request.                                                                                     |
-| `felix`  | Linked to the player `demo_player_07`, top of the Vilnius Blitz Night blitz leaderboard.                                                                             |
-
-## Demo events
-
-After the demo data, create the events that the reports count:
-
-```
-docker compose run --rm backend python -m app.scripts.seed_events
-docker compose run --rm backend python -m app.scripts.seed_events --reset
-```
-
-These events are generated test data, spread over the last 60 days. Registrations, notes, comments, likes, friendships and clubs follow the demo records; logins, game views, searches and opening explorations are invented with a fixed random seed. Without `--reset` nothing is added when the demo events already exist; `--reset` deletes the events of the demo users (also those recorded while using the app as a demo user) and creates them again.
-
-## Search indexes
-
-If the search index definitions change, rebuild the indexes from MongoDB (events are not touched):
-
-```
-docker compose run --rm backend python -m app.scripts.reindex
-```
-
-## Lichess import
-
-Download a Lichess file (for example `lichess_db_standard_rated_2018-01.pgn.zst` from https://database.lichess.org) into the `data/` folder, start the backend, then import:
-
-```
-docker compose up -d --build backend
-docker compose run --rm importer
-docker compose run --rm -e IMPORT_GAME_LIMIT=100000 importer
-docker compose run --rm importer --reset
-```
-
-- The importer reads `data/lichess_db_standard_rated_2018-01.pgn.zst` as a stream and stops after `IMPORT_GAME_LIMIT` kept games (5000 by default). A partly downloaded file is fine: the import stops cleanly where the file ends.
-- Only games with Stockfish evaluations (`%eval`), at least 10 half-moves, a result, both ratings and a bullet, blitz, rapid or classical time control are kept.
-- Running it again adds only games that are not in MongoDB yet, so nothing is counted twice.
-- `--reset` first deletes all Lichess data (games, players, their search documents, the Lichess opening graph and `PLAYED_AGAINST`) and then imports again. The demo data is never touched. `docker compose run --rm -e IMPORT_GAME_LIMIT=0 importer --reset` only deletes.
-- The importer uses the backend image, so rebuild the backend (`docker compose up -d --build backend`) after changing the code.
-- The opening graph counts every move of every game. Measured: 5000 games in 26 seconds (294677 `MOVE` relationships), 20000 games in 97 seconds (1149092). Expect about 8 to 10 minutes and about 5.7 million `MOVE` relationships for 100000 games.
-
-## Position keys for older games
-
-Every game saved by the importer, a PGN upload or the demo script has `position_keys`, which "Games with this position" needs. Games saved before that field existed get it with:
-
-```
-docker compose run --rm backend python -m app.scripts.add_position_keys
-```
-
-It reads only games without the field (through the `position_keys` index), in batches of 1000, and deletes the cached answers of each database it changed. Running it again changes nothing. It does not change the Neo4j opening graph.
-
-## Smoke tests
-
-Start the stack, then run the tests in their own small container (nothing is installed on the laptop):
-
-```
-docker compose up -d --build
+```bash
 docker compose run --rm --build tests
 ```
 
-The tests in `tests/` call the running API (`http://localhost:8000/api/v1`, reached as `http://backend:8000/api/v1` inside Compose). Tests that need Lichess games, including the reports, are skipped until the Lichess import has run. Each run registers one new user named `smoke_...` and records a few events, and these stay in the databases.
+## Project structure
+
+```
+backend/app/
+├── routers/      API addresses
+├── services/     logic and database queries
+├── db/           database connections
+├── models/       request and response shapes
+├── importer/     reading and saving PGN games
+└── scripts/      demo data, search reindex
+frontend/         React app
+mongo/            MongoDB indexes
+tests/            smoke tests
+docs/             documentation
+```
+
+## More documentation
+
+- [Running it in detail](docs/running.md): demo users, importer options, tests
+- [Architecture](docs/architecture.md)
+- [Data model](docs/data-model.md)
+- [API](docs/api.md)
+- [Presentation plan](docs/presentation.md)
