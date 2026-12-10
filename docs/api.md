@@ -33,6 +33,7 @@ The error column lists the other main errors.
 | `GET /games?database_id=` | no | list games, newest first | |
 | `GET /games/{game_id}` | optional | one game with moves and evaluations; counts a view | 404 |
 | `GET /trending-games` | no | 10 most viewed games today | |
+| `GET /position-games?fen=&database_id=` | no | games of a database that reached a position (any move order), newest first, each with `ply` | 400 invalid position or beyond the 10000th result, 404 unknown database |
 | `GET /games/{game_id}/notes` | no | notes on a game | 404 |
 | `POST /games/{game_id}/notes` | yes | write a note | 400 `ply` outside the game, 404 |
 | `GET /notes/{note_id}` | no | one note | 404 |

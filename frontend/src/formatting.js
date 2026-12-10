@@ -47,6 +47,14 @@ export function count_moves(ply_count) {
   return Math.ceil(ply_count / 2);
 }
 
+export function format_ply(ply) {
+  if (ply === 0) {
+    return "starting position";
+  }
+  const side = ply % 2 === 1 ? "White" : "Black";
+  return `after move ${count_moves(ply)} (${side})`;
+}
+
 export function format_opening(game) {
   return `${show_value(game.opening_name)}, ${show_value(game.eco_code)}`;
 }

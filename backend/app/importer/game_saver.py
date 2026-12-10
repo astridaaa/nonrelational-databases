@@ -13,6 +13,7 @@ OPENING_ROWS_PER_QUERY = 5000
 DUPLICATE_KEY_CODE = 11000
 REDIS_SCAN_COUNT = 1000
 RESULT_COUNTERS = {"1-0": "white_wins", "1/2-1/2": "draws", "0-1": "black_wins"}
+DATABASE_CACHE_PATTERNS = ["cache:opening:{database_id}:*", "cache:position_games:{database_id}:*"]
 
 import_search_client = search_client.options(
     request_timeout=IMPORT_SEARCH_TIMEOUT_SECONDS,
@@ -142,9 +143,15 @@ def set_database_status(database_id: str, status: str) -> None:
     database.game_databases.update_one({"_id": database_id}, {"$set": {"status": status}})
 
 
-def delete_explorer_cache(database_id: str) -> int:
-    pattern = f"cache:opening:{database_id}:*"
+def delete_cache_keys(pattern: str) -> int:
     cache_keys = list(redis_client.scan_iter(match=pattern, count=REDIS_SCAN_COUNT))
     for start in range(0, len(cache_keys), REDIS_SCAN_COUNT):
         redis_client.delete(*cache_keys[start:start + REDIS_SCAN_COUNT])
     return len(cache_keys)
+
+
+def delete_database_caches(database_id: str) -> int:
+    deleted_count = 0
+    for pattern in DATABASE_CACHE_PATTERNS:
+        deleted_count += delete_cache_keys(pattern.format(database_id=database_id))
+    return deleted_count

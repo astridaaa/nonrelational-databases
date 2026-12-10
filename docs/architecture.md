@@ -48,7 +48,9 @@ Backend code has three layers: `routers` receive requests, `services` hold the l
 | Redis | sessions, caches, rating leaderboards, trending games, rate limit counters, locks | in memory, keys with a lifetime, sorted sets for rankings, `SET NX EX` for locks |
 | Elasticsearch | search indexes (copies) and events (only here) | full-text search with typo tolerance, suggestions, highlights, facet counts, and aggregations for reports |
 
-The opening graph works as follows: a node is a position (`board.epd()`, so move order does not matter) and a `MOVE` relationship counts games and results per game database. It covers the first 20 moves (40 half-moves).
+The opening graph works as follows: a node is a position (`board.epd()`, so move order does not matter) and a `MOVE` relationship counts games and results per game database. It covers every move of every imported game, so statistics continue to the end of a game.
+
+"Games with this position" works in MongoDB instead: every game keeps `position_keys`, one Zobrist number per position, and one indexed `find` on `database_id` + `position_keys` lists the games that reached the position on the board, by any move order, with the half-move where they reached it.
 
 ## How data reaches each database
 
@@ -61,7 +63,7 @@ The opening graph works as follows: a node is a position (`board.epd()`, so move
 3. indexes them in `games`, counts the opening moves and writes them to Neo4j with one `UNWIND` query per part,
 4. indexes `player_games`, updates `PLAYED_AGAINST` and the `players` collection.
 
-After the last batch it fills the Redis leaderboards, indexes the changed players and deletes the cached explorer answers of `lichess`.
+After the last batch it fills the Redis leaderboards, indexes the changed players and deletes the cached explorer and position game answers of `lichess`.
 
 **PGN upload.** Only the owner of a database, at most 5 MB, the first 2000 games. The API answers 202 and imports in the background under the lock `lock:database_import:{database_id}`: MongoDB, the `games` index and the opening graph. Uploaded games do not create players or `player_games` documents, so player pages are about Lichess games.
 
@@ -72,7 +74,7 @@ After the last batch it fills the Redis leaderboards, indexes the changed player
 - MongoDB to Elasticsearch is **eventually consistent**. A new document is searchable a moment after the response, and search answers are cached for 60 seconds.
 - If Elasticsearch is not available when a background task runs, the MongoDB write still stands. The event is lost and logged; a missed search document is repaired by the reindex script.
 - There is no transaction across databases. For register and club creation, a Neo4j failure deletes the new MongoDB document again and the API answers 503.
-- Caches can be old until they expire: explorer 1 hour (deleted after an upload or import), player statistics, reports and club leaderboard 5 minutes, search 60 seconds.
+- Caches can be old until they expire: explorer 1 hour and games with a position 5 minutes (both deleted after an upload or import), player statistics, reports and club leaderboard 5 minutes, search 60 seconds.
 
 ## CAP and PACELC
 

@@ -27,11 +27,15 @@ export function read_hash_page() {
   return { name: parts[0], parameter: decode_parameter(parts.slice(1).join("/")) };
 }
 
+function encode_parameter(parameter) {
+  return String(parameter).split("/").map(encodeURIComponent).join("/");
+}
+
 export function build_page_hash(page_name, parameter) {
   if (!parameter) {
     return HASH_PREFIX + page_name;
   }
-  return `${HASH_PREFIX}${page_name}/${encodeURIComponent(parameter)}`;
+  return `${HASH_PREFIX}${page_name}/${encode_parameter(parameter)}`;
 }
 
 export function go_to_page(page_name, parameter) {

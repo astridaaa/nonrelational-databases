@@ -25,6 +25,7 @@ from app.routers import (
     notes,
     openings,
     players,
+    position_games,
     reports,
     search,
 )
@@ -124,6 +125,7 @@ all_routers = [
     health.router,
     accounts.router,
     games.router,
+    position_games.router,
     notes.router,
     friends.router,
     clubs.router,

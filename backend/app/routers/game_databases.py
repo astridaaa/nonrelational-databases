@@ -46,7 +46,7 @@ def create_game_database(new_database: GameDatabaseCreate, current_user: dict = 
         "`importing` and imports in the background; read `GET /game-databases` until it is `ready` or `failed`. "
         "Only the first 2000 games are read. A game needs a result, at least 10 half-moves and only legal moves, "
         "other games are skipped. Games already in this database are not added or counted again. "
-        "Games are saved in MongoDB, indexed in Elasticsearch and their first 40 half-moves are counted in Neo4j. "
+        "Games are saved in MongoDB, indexed in Elasticsearch and all their moves are counted in the Neo4j opening graph. "
         "Errors: 400 built-in database or not a `.pgn` file, 401 not logged in, 403 not the owner, "
         "404 unknown database, 409 an import is already running (Redis lock), 413 file too large."
     ),

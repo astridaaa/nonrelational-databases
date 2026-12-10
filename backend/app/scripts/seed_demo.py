@@ -10,6 +10,8 @@ from pymongo import UpdateOne
 from app.db.mongo_client import database, get_time_as_stored_in_mongo
 from app.db.neo4j_client import create_neo4j_constraints, run_neo4j_query
 from app.db.redis_client import redis_client
+from app.importer.game_parsing import build_position_keys_from_moves
+from app.importer.game_saver import delete_database_caches
 from app.models.common import SPEED_NAMES
 from app.scripts import demo_data
 from app.services.account_service import build_public_user, build_user_from_document, hash_password
@@ -285,6 +287,7 @@ def build_game_document(game: dict, moves: list) -> dict:
         "opening_name": game["opening_name"],
         "moves": moves,
         "ply_count": len(moves),
+        "position_keys": build_position_keys_from_moves(moves),
         "evaluations": [],
         "accuracy": None,
         "view_count": 0,
@@ -312,6 +315,7 @@ def insert_missing_games() -> list:
     missing = [document for document in documents if document["_id"] not in existing_ids]
     if missing:
         database.games.insert_many(missing)
+        delete_database_caches(demo_data.DEMO_DATABASE_ID)
     return skipped
 
 

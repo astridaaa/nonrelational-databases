@@ -100,16 +100,16 @@ FRIEND_REQUESTS = [
 ]
 
 PLAYERS = [
-    ("demo_player_01", {"bullet": 1720, "blitz": 1850, "rapid": 1910, "classical": 1880}, 412),
-    ("demo_player_02", {"bullet": 1650, "blitz": 1790, "rapid": 1830}, 268),
-    ("demo_player_03", {"bullet": 2105, "blitz": 2210, "rapid": 2150, "classical": 2080}, 1530),
-    ("demo_player_04", {"blitz": 1540, "rapid": 1600}, 95),
-    ("demo_player_05", {"bullet": 1980, "blitz": 2045, "rapid": 2010, "classical": 1995}, 802),
-    ("demo_player_06", {"bullet": 1430, "blitz": 1505, "rapid": 1580, "classical": 1610}, 187),
-    ("demo_player_07", {"blitz": 2290, "rapid": 2240, "classical": 2310}, 2210),
-    ("demo_player_08", {"bullet": 1810, "blitz": 1875, "rapid": 1920, "classical": 1900}, 640),
-    ("demo_player_09", {"bullet": 2400, "blitz": 2455, "rapid": 2380}, 3120),
-    ("demo_player_10", {"bullet": 1200, "blitz": 1310, "rapid": 1395, "classical": 1420}, 58),
+    ("demo_player_01", {"bullet": 1720, "blitz": 1850, "rapid": 1910, "classical": 1880}, 0),
+    ("demo_player_02", {"bullet": 1650, "blitz": 1790, "rapid": 1830}, 0),
+    ("demo_player_03", {"bullet": 2105, "blitz": 2210, "rapid": 2150, "classical": 2080}, 0),
+    ("demo_player_04", {"blitz": 1540, "rapid": 1600}, 0),
+    ("demo_player_05", {"bullet": 1980, "blitz": 2045, "rapid": 2010, "classical": 1995}, 0),
+    ("demo_player_06", {"bullet": 1430, "blitz": 1505, "rapid": 1580, "classical": 1610}, 0),
+    ("demo_player_07", {"blitz": 2290, "rapid": 2240, "classical": 2310}, 0),
+    ("demo_player_08", {"bullet": 1810, "blitz": 1875, "rapid": 1920, "classical": 1900}, 0),
+    ("demo_player_09", {"bullet": 2400, "blitz": 2455, "rapid": 2380}, 0),
+    ("demo_player_10", {"bullet": 1200, "blitz": 1310, "rapid": 1395, "classical": 1420}, 0),
 ]
 
 PLAYER_LINKS = {
