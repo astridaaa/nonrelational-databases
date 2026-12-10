@@ -190,16 +190,16 @@ def find_report(report_name: str, parameters: dict) -> dict:
     return answer
 
 
-def find_report_with_cache(report_name: str, parameters: dict) -> dict:
+def find_report_with_cache(report_name: str, parameters: dict, find_answer=find_report) -> dict:
     cache_key = f"cache:report:{report_name}:{build_parameters_hash(parameters)}"
     try:
         cached_answer = read_cached_answer(cache_key)
     except RedisError:
-        return find_report(report_name, parameters)
+        return find_answer(report_name, parameters)
     trace.record_cache_result(cached_answer is not None)
     if cached_answer is not None:
         return cached_answer
-    answer = find_report(report_name, parameters)
+    answer = find_answer(report_name, parameters)
     save_answer_to_cache(cache_key, answer, REPORT_CACHE_SECONDS)
     return answer
 

@@ -315,3 +315,19 @@ export function get_rating_history(player, speed, interval) {
 export function get_accuracy_report(player, group_by) {
   return send_request("GET", `/reports/accuracy?${build_filled_query({ player: player, group_by: group_by })}`);
 }
+
+export function get_activity_report(metric, interval) {
+  return send_request("GET", `/reports/activity?${build_query({ metric: metric, interval: interval })}`);
+}
+
+export function get_community_averages() {
+  return send_request("GET", "/reports/community-averages");
+}
+
+export function get_activity_by_group(group_by) {
+  return send_request("GET", `/reports/activity-by-group?${build_query({ group_by: group_by })}`);
+}
+
+export function get_game_length_report(group_by) {
+  return send_request("GET", `/reports/game-length?${build_query({ group_by: group_by })}`);
+}

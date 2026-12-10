@@ -8,6 +8,8 @@ from app.models.common import Speed
 ReportInterval = Literal["day", "week", "month"]
 GameLengthGroup = Literal["all", "opening", "player", "speed"]
 AccuracyGroup = Literal["player", "opening", "month"]
+ActivityMetric = Literal["registrations", "notes", "game_views"]
+ActivityGroup = Literal["age", "writer"]
 
 
 class ReportDates(BaseModel):
@@ -64,3 +66,43 @@ class AccuracyResponse(ReportDates):
     player: str | None
     group_by: AccuracyGroup
     items: list[AccuracyItem]
+
+
+class EventPeriod(BaseModel):
+    date_from: date
+    date_to: date
+
+
+class ActivityPoint(BaseModel):
+    period_start: date
+    count: int
+
+
+class ActivityResponse(EventPeriod):
+    metric: ActivityMetric
+    interval: ReportInterval
+    items: list[ActivityPoint]
+
+
+class CommunityAveragesResponse(BaseModel):
+    notes: int
+    comments: int
+    likes: int
+    users: int
+    friendships: int
+    comments_per_note: float
+    likes_per_note: float
+    friends_per_user: float
+
+
+class GroupActivity(BaseModel):
+    group: str
+    users: int
+    actions: int
+    active_user_days: int
+    actions_per_active_user_per_day: float
+
+
+class ActivityByGroupResponse(EventPeriod):
+    group_by: ActivityGroup
+    items: list[GroupActivity]

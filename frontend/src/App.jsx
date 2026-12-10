@@ -13,6 +13,7 @@ import {
   LOGIN_PAGE,
   MY_DATA_PAGE,
   PLAYER_PAGE,
+  REPORTS_PAGE,
   SEARCH_PAGE,
   listen_to_hash_changes,
   read_hash_page,
@@ -28,6 +29,7 @@ import LeaderboardPage from "./pages/LeaderboardPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import MyDataPage from "./pages/MyDataPage.jsx";
 import PlayerPage from "./pages/PlayerPage.jsx";
+import ReportsPage from "./pages/ReportsPage.jsx";
 import SearchPage from "./pages/SearchPage.jsx";
 
 const UNAUTHORIZED_STATUS = 401;
@@ -44,6 +46,7 @@ const pages = {
   [MY_DATA_PAGE]: { component: MyDataPage, needs_login: true },
   [SEARCH_PAGE]: { component: SearchPage, needs_login: false },
   [PLAYER_PAGE]: { component: PlayerPage, needs_login: false },
+  [REPORTS_PAGE]: { component: ReportsPage, needs_login: false },
 };
 
 function choose_page(hash_page, current_user) {

@@ -20,6 +20,7 @@ Pages:
 - Friends: friend requests, friends with mutual friends, and suggestions. `anna` has 4 incoming requests, `clara` has suggestions.
 - Clubs: public clubs, my clubs, invitations and a form to create a club; a club page shows members, join requests, invitations and a rating leaderboard. `lukas` owns the public Vilnius Blitz Night, `piotr` the private Masters Analysis Circle, `anna` the Caro-Kann Club, to which `noah` is invited.
 - Leaderboard: the top 50 players per speed and today's 10 most viewed games. The demo players (`demo_player_01` to `demo_player_10`) are generated test data with invented ratings.
+- Reports: activity over time, community averages, actions by age group and by writers, game length and accuracy by opening; a player name box opens the player page.
 - My data: download my notes, comments and likes as one JSON file.
 
 ## Demo data
@@ -31,7 +32,7 @@ docker compose run --rm backend python -m app.scripts.seed_demo
 docker compose run --rm backend python -m app.scripts.seed_demo --reset
 ```
 
-Without `--reset` the script only adds what is missing, so running it twice changes nothing. `--reset` first deletes all demo data and then creates it again: the demo users with their notes, comments, likes, friendships, requests and sessions, the demo clubs, games, players, the game database `demo`, their trending entries and club leaderboard caches. Other users and their data are never touched. Demo data is marked: emails end in `@demo.chessgraph.test`, games are `demo_game_01` to `demo_game_08`, players `demo_player_01` to `demo_player_10`. Events for the reports are not generated yet.
+Without `--reset` the script only adds what is missing, so running it twice changes nothing. `--reset` first deletes all demo data and then creates it again: the demo users with their notes, comments, likes, friendships, requests and sessions, the demo clubs, games, players, the game database `demo`, their trending entries and club leaderboard caches. Other users and their data are never touched. Demo data is marked: emails end in `@demo.chessgraph.test`, games are `demo_game_01` to `demo_game_08`, players `demo_player_01` to `demo_player_10`.
 
 Every demo user has the development password `chessgraph-demo`.
 
@@ -46,6 +47,25 @@ Every demo user has the development password `chessgraph-demo`.
 | `marta` | Has 5 friends and moderates Vilnius Blitz Night. |
 | `noah` | Invited to the Caro-Kann Club and waiting for Anna to accept his friend request. |
 | `felix` | Linked to the player `demo_player_07`, top of the Vilnius Blitz Night blitz leaderboard. |
+
+## Demo events
+
+After the demo data, create the events that the reports count:
+
+```
+docker compose run --rm backend python -m app.scripts.seed_events
+docker compose run --rm backend python -m app.scripts.seed_events --reset
+```
+
+These events are generated test data, spread over the last 60 days. Registrations, notes, comments, likes, friendships and clubs follow the demo records; logins, game views, searches and opening explorations are invented with a fixed random seed. Without `--reset` nothing is added when the demo events already exist; `--reset` deletes the events of the demo users (also those recorded while using the app as a demo user) and creates them again.
+
+## Search indexes
+
+If the search index definitions change, rebuild the indexes from MongoDB (events are not touched):
+
+```
+docker compose run --rm backend python -m app.scripts.reindex
+```
 
 ## Lichess import
 
