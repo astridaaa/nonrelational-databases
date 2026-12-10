@@ -126,6 +126,18 @@ def add_to_games_count(database_id: str, game_count: int) -> None:
     database.game_databases.update_one({"_id": database_id}, {"$inc": {"games_count": game_count}})
 
 
+def add_new_games_to_database(records: list, database_id: str) -> None:
+    index_games_in_search(records)
+    save_opening_moves(records, database_id)
+    add_to_games_count(database_id, len(records))
+
+
+def remove_unfinished_games(records: list) -> None:
+    game_ids = [record["document"]["_id"] for record in records]
+    database.games.delete_many({"_id": {"$in": game_ids}})
+    import_search_client.delete_by_query(index="games", query={"ids": {"values": game_ids}}, conflicts="proceed")
+
+
 def set_database_status(database_id: str, status: str) -> None:
     database.game_databases.update_one({"_id": database_id}, {"$set": {"status": status}})
 

@@ -8,12 +8,10 @@ from app.db.neo4j_client import create_neo4j_constraints
 from app.db.search_client import create_search_indexes
 from app.importer.game_saver import (
     IMPORT_BATCH_SIZE,
-    add_to_games_count,
+    add_new_games_to_database,
     delete_explorer_cache,
     drop_existing_games,
-    index_games_in_search,
     insert_new_games,
-    save_opening_moves,
     set_database_status,
 )
 from app.importer.lichess_games import EVALUATION_MARKER, LICHESS_DATABASE_ID, build_lichess_game_record
@@ -50,12 +48,10 @@ def get_seconds_so_far(progress: dict) -> float:
 def save_batch(records: list, progress: dict) -> None:
     new_records = insert_new_games(drop_existing_games(records))
     if new_records:
-        index_games_in_search(new_records)
+        add_new_games_to_database(new_records, LICHESS_DATABASE_ID)
         index_player_games_in_search(new_records)
-        save_opening_moves(new_records, LICHESS_DATABASE_ID)
         save_player_pairs(new_records)
         progress["changed_usernames"].update(save_players(new_records))
-        add_to_games_count(LICHESS_DATABASE_ID, len(new_records))
     progress["games_inserted"] += len(new_records)
     print(
         f"Batch saved: read {progress['games_read']}, kept {progress['games_kept']}, "
