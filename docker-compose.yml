@@ -117,6 +117,17 @@ services:
       backend:
         condition: service_healthy
 
+  tests:
+    build: ./tests
+    profiles: ["tests"]
+    environment:
+      API_URL: http://backend:8000/api/v1
+    volumes:
+      - ./tests:/tests:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+
 volumes:
   mongo_data:
   neo4j_data:
