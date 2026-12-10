@@ -8,6 +8,7 @@ db.players.createIndex({ "ratings.classical": -1 });
 
 db.games.createIndex({ database_id: 1, played_at: -1, _id: -1 });
 db.games.createIndex({ played_at: -1, _id: -1 });
+db.games.createIndex({ database_id: 1, position_keys: 1, played_at: -1, _id: -1 });
 db.games.createIndex({ eco_code: 1 });
 db.games.createIndex({ "white.username": 1 });
 db.games.createIndex({ "black.username": 1 });

@@ -14,6 +14,7 @@ TRENDING_SECONDS = 48 * 60 * 60
 TRENDING_GAME_LIMIT = 10
 UNKNOWN_PLAYER_USERNAME = "unknown"
 NEWEST_FIRST = [("played_at", DESCENDING), ("_id", DESCENDING)]
+WITHOUT_POSITION_KEYS = {"position_keys": False}
 SUMMARY_FIELDS = [
     "database_id",
     "white",
@@ -119,6 +120,7 @@ def find_game_and_count_view(game_id: str) -> dict | None:
         return database.games.find_one_and_update(
             {"_id": game_id},
             {"$inc": {"view_count": 1}},
+            projection=WITHOUT_POSITION_KEYS,
             return_document=ReturnDocument.AFTER,
         )
 

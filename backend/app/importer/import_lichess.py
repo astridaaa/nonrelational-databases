@@ -9,7 +9,7 @@ from app.db.search_client import create_search_indexes
 from app.importer.game_saver import (
     IMPORT_BATCH_SIZE,
     add_new_games_to_database,
-    delete_explorer_cache,
+    delete_database_caches,
     drop_existing_games,
     insert_new_games,
     set_database_status,
@@ -103,7 +103,7 @@ def start_lichess_database() -> None:
 def finish_import(progress: dict) -> None:
     progress["leaderboard_sizes"] = fill_rating_leaderboards()
     progress["players_indexed"] = index_players_in_search(sorted(progress["changed_usernames"]))
-    progress["explorer_cache_keys_deleted"] = delete_explorer_cache(LICHESS_DATABASE_ID)
+    progress["cache_keys_deleted"] = delete_database_caches(LICHESS_DATABASE_ID)
 
 
 def print_counts(title: str, counts: dict) -> None:
@@ -124,7 +124,7 @@ def build_summary(progress: dict, game_limit: int) -> dict:
         "games inserted (new)": progress["games_inserted"],
         "players changed and indexed": progress["players_indexed"],
         "leaderboard sizes": progress["leaderboard_sizes"],
-        "explorer cache keys deleted": progress["explorer_cache_keys_deleted"],
+        "explorer and position game cache keys deleted": progress["cache_keys_deleted"],
         "seconds": round(get_seconds_so_far(progress), 1),
     }
     if progress["games_kept"] < game_limit:

@@ -7,11 +7,13 @@
 | `users` | ObjectId | username, email (lower case), password_hash (bcrypt), display_name, birth_year, country, player_username, default_comment_policy, created_at |
 | `players` | player username | ratings {bullet, blitz, rapid, classical}, games_count |
 | `game_databases` | `lichess`, `demo` or an id as text (`masters` is reserved; there is no masters import yet) | name, source (`lichess`, `masters`, `upload`), owner_id, status (`importing`, `ready`, `failed`), games_count, created_at |
-| `games` | Lichess game id, or SHA-1 of database id, headers and moves | database_id, white {username, rating, rating_change}, black {the same}, result, termination, time_control, speed, played_at, eco_code, opening_name, moves [SAN], ply_count, evaluations [centipawns, White's side], accuracy {white, black}, view_count |
+| `games` | Lichess game id, or SHA-1 of database id, headers and moves | database_id, white {username, rating, rating_change}, black {the same}, result, termination, time_control, speed, played_at, eco_code, opening_name, moves [SAN], ply_count, position_keys [one number per position, starting position first], evaluations [centipawns, White's side], accuracy {white, black}, view_count |
 | `notes` | ObjectId | game_id, author_id, author_username, ply, text, comment_policy, like_count, comment_count, created_at |
 | `comments` | ObjectId | note_id, author_id, author_username, text, created_at |
 | `likes` | ObjectId | note_id, user_id, created_at |
 | `clubs` | ObjectId | name, description, visibility (`public`, `private`), owner_id, created_at |
+
+`position_keys` holds one number per position of the game, starting position first, so the array index is the half-move. The number is the Zobrist hash of the board (`chess.polyglot.zobrist_hash`, stored as a signed 64-bit number because MongoDB has no unsigned one), made by `compute_position_key` in `backend/app/importer/game_parsing.py`. It ignores move counters, and an en passant square counts only when the capture is legal (the same rule as `board.epd()`), so a position reached by different move orders has one number. Only `GET /position-games` reads it; every other query leaves it out.
 
 `author_username` is copied into notes and comments (usernames never change), so a list needs no second query. Club members are not here; they are in Neo4j.
 
@@ -23,6 +25,7 @@
 | `players` | `ratings.bullet`, `ratings.blitz`, `ratings.rapid`, `ratings.classical` (each descending) | filling the Redis leaderboards |
 | `games` | `database_id`, `played_at` desc, `_id` desc | game list of one database |
 | `games` | `played_at` desc, `_id` desc | game list of all databases |
+| `games` | `database_id`, `position_keys`, `played_at` desc, `_id` desc | games that reached a position, newest first (multikey: one entry per position of each game) |
 | `games` | `eco_code`; `white.username`; `black.username`; `speed` | lookups by these fields |
 | `notes` | `game_id`, `created_at` desc, `_id` desc | notes of a game |
 | `notes` | `author_id`, `created_at` desc, `_id` desc | export of my notes |
@@ -54,7 +57,7 @@
 | `(User)-[:INVITED]->(Club)` | none | |
 | `(User)-[:PLAYS_AS]->(Player)` | none | the user's linked player |
 | `(Player)-[:PLAYED_AGAINST]-(Player)` | games | one per pair, Lichess only |
-| `(Position)-[:MOVE]->(Position)` | database_id, san, games, white_wins, draws, black_wins | one per game database for each move, first 40 half-moves |
+| `(Position)-[:MOVE]->(Position)` | database_id, san, games, white_wins, draws, black_wins | one per game database for each move, every half-move of every game |
 
 ## Redis
 
@@ -62,6 +65,7 @@
 |---|---|---|---|
 | `session:{token}` | hash | 24 hours | user_id, username, created_at |
 | `cache:opening:{database_id}:{position_key}` | JSON string | 1 hour | explorer answer; deleted after an upload or import of that database |
+| `cache:position_games:{database_id}:{position_key}:{page}:{page_size}` | JSON string | 5 minutes | one page of games with a position (`position_key` is the Zobrist number); deleted with the explorer cache of that database |
 | `cache:evaluation:{position_key}` | JSON string | 7 days | Stockfish result |
 | `cache:search:{query_hash}` | JSON string | 60 seconds | search answer |
 | `cache:report:{name}:{params_hash}` | JSON string | 5 minutes | report answer |

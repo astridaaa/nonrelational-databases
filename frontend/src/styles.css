@@ -1343,3 +1343,20 @@ mark {
   background: var(--color-error-background);
   border-color: var(--color-error);
 }
+
+.position_game_row {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.position_game_row .game_details {
+  grid-column: 1 / -1;
+}
+
+.open_game {
+  border-color: var(--color-primary);
+  border-width: 2px;
+}
+
+.game_page .card_section {
+  margin-top: var(--space-large);
+}

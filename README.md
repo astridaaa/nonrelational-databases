@@ -27,7 +27,8 @@ A plain `docker compose up -d --build` keeps the old `node_modules` volume, so t
 ## Pages
 
 - Login: log in or register.
-- Games and game page: the demo games; a game page replays the moves (Left and Right arrow keys, Home and End), shows the Stockfish evaluation and the notes with comments and likes.
+- Home (analysis board): the explorer of the chosen game database and, under it, the games that reached the position on the board (any move order), 10 per page. Clicking one opens it at that position.
+- Games and game page: the demo games; a game page replays the moves (Left and Right arrow keys, Home and End), shows the Stockfish evaluation, the games of its database that reached the current position (this game is marked "open now") and the notes with comments and likes. `#/game/{id}/{ply}` opens a game at a half-move.
 - Friends: friend requests, friends with mutual friends, and suggestions. `anna` has 4 incoming requests, `clara` has suggestions.
 - Clubs: public clubs, my clubs, invitations and a form to create a club; a club page shows members, join requests, invitations and a rating leaderboard. `lukas` owns the public Vilnius Blitz Night, `piotr` the private Masters Analysis Circle, `anna` the Caro-Kann Club, to which `noah` is invited.
 - Leaderboard: the top 50 players per speed and today's 10 most viewed games. The demo players (`demo_player_01` to `demo_player_10`) are generated test data with invented ratings.
@@ -94,6 +95,17 @@ docker compose run --rm importer --reset
 - Running it again adds only games that are not in MongoDB yet, so nothing is counted twice.
 - `--reset` first deletes all Lichess data (games, players, their search documents, the Lichess opening graph and `PLAYED_AGAINST`) and then imports again. The demo data is never touched. `docker compose run --rm -e IMPORT_GAME_LIMIT=0 importer --reset` only deletes.
 - The importer uses the backend image, so rebuild the backend (`docker compose up -d --build backend`) after changing the code.
+- The opening graph counts every move of every game. Measured: 5000 games in 26 seconds (294677 `MOVE` relationships), 20000 games in 97 seconds (1149092). Expect about 8 to 10 minutes and about 5.7 million `MOVE` relationships for 100000 games.
+
+## Position keys for older games
+
+Every game saved by the importer, a PGN upload or the demo script has `position_keys`, which "Games with this position" needs. Games saved before that field existed get it with:
+
+```
+docker compose run --rm backend python -m app.scripts.add_position_keys
+```
+
+It reads only games without the field (through the `position_keys` index), in batches of 1000, and deletes the cached answers of each database it changed. Running it again changes nothing. It does not change the Neo4j opening graph.
 
 ## Smoke tests
 

@@ -10,7 +10,7 @@ from app.db.redis_client import redis_client
 from app.importer.game_saver import (
     IMPORT_BATCH_SIZE,
     add_new_games_to_database,
-    delete_explorer_cache,
+    delete_database_caches,
     drop_existing_games,
     insert_new_games,
     remove_unfinished_games,
@@ -97,9 +97,9 @@ def save_uploaded_games(database_id: str, content: bytes) -> None:
 
 def finish_upload(database_id: str, status: str) -> None:
     try:
-        delete_explorer_cache(database_id)
+        delete_database_caches(database_id)
     except RedisError as error:
-        logger.error("The explorer cache of %s was not deleted: %s", database_id, error)
+        logger.error("The explorer and position game caches of %s were not deleted: %s", database_id, error)
     try:
         set_database_status(database_id, status)
     finally:

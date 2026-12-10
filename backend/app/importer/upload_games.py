@@ -12,7 +12,7 @@ from app.importer.game_parsing import (
     build_opening_steps,
     read_evaluations,
     read_games,
-    read_moves_and_position_keys,
+    read_moves_and_positions,
     read_optional_header,
     read_optional_number,
     read_played_at,
@@ -90,7 +90,7 @@ def build_uploaded_game_id(database_id: str, headers: chess.pgn.Headers, moves: 
     return hashlib.sha1(identity.encode("utf-8")).hexdigest()
 
 
-def build_uploaded_document(database_id: str, game: chess.pgn.Game, moves: list) -> dict:
+def build_uploaded_document(database_id: str, game: chess.pgn.Game, moves: list, position_keys: list) -> dict:
     headers = game.headers
     evaluations = read_evaluations(game)
     return {
@@ -107,6 +107,7 @@ def build_uploaded_document(database_id: str, game: chess.pgn.Game, moves: list)
         "opening_name": read_short_header(headers, "Opening"),
         "moves": moves,
         "ply_count": len(moves),
+        "position_keys": position_keys,
         "evaluations": evaluations,
         "accuracy": compute_accuracy(evaluations),
         "view_count": 0,
@@ -116,8 +117,8 @@ def build_uploaded_document(database_id: str, game: chess.pgn.Game, moves: list)
 def build_uploaded_game_record(database_id: str, game: chess.pgn.Game) -> dict | None:
     if not is_playable_game(game):
         return None
-    moves, position_keys = read_moves_and_position_keys(game)
+    moves, position_epds, position_keys = read_moves_and_positions(game)
     if len(moves) < MIN_PLY_COUNT:
         return None
-    document = build_uploaded_document(database_id, game, moves)
-    return {"document": document, "opening_steps": build_opening_steps(moves, position_keys)}
+    document = build_uploaded_document(database_id, game, moves, position_keys)
+    return {"document": document, "opening_steps": build_opening_steps(moves, position_epds)}

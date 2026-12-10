@@ -31,9 +31,10 @@ Say once during the talk: **the users, friendships, clubs, notes, comments, like
 1. As `anna` open **Home**. The game database is **Lichess**.
 2. Play `e4`, then `c5` on the board, or click them in the follow-up list.
 3. Click **Previous**, then **Next**.
-4. Choose the uploaded database in **Game database**, then go back to Lichess.
+4. Under **Games with this position**, click a game: it opens at this position, marked in its own list as **open now**. Press **End** and the list shrinks to this one game.
+5. Go back to **Home**, choose the uploaded database in **Game database**, then go back to Lichess.
 
-Say: "Each position is a node in Neo4j and each move a relationship that counts games and results. The follow-ups are ordered by how often they were played. Stockfish evaluates the position and every follow-up. The first request of a position says MISS, the repeated one HIT, because Redis answered."
+Say: "Each position is a node in Neo4j and each move a relationship that counts games and results, for every move of every game. The follow-ups are ordered by how often they were played. The list of games comes from MongoDB: each game keeps one number per position, so one indexed query finds every game that reached this position, whatever the move order. Stockfish evaluates the position and every follow-up. The first request of a position says MISS, the repeated one HIT, because Redis answered."
 
 Show in the panel: Neo4j and Redis badges, `MISS` then `HIT`. If the first call already says `HIT`, play a rarer line.
 
@@ -110,6 +111,8 @@ Say: "Suggestions and the path are walks over relationships. The leaderboard is 
 
 **What is the CAP and PACELC choice?** We run one node of each, so we cannot show a partition. Replicated, MongoDB and Neo4j favour consistency (PC/EC), which suits accounts and permissions. Redis and Elasticsearch favour availability and low latency (PA/EL), which suits caches and search where a slightly old answer is acceptable. See `architecture.md`.
 
-**Why store only 20 moves in the opening graph?** Opening statistics are useful where many games share a position. Later positions are mostly unique, so the graph would grow with almost one node per move of every game and tell little. Beyond move 20 the board and the evaluation still work.
+**Why store every move in the opening graph, when later positions are mostly unique?** So the analysis board has statistics to the end of a game, also for positions only one game reached. It costs size: with 100000 games the graph grows from about 3 million to about 5.7 million `MOVE` relationships, and the import stays linear (about 5 seconds per 1000 games). Reads stay fast because the explorer starts at one `Position` found through its unique constraint.
+
+**Why are "games with this position" in MongoDB and not in Neo4j?** A `MOVE` relationship counts games but does not say which games. Listing them needs the game ids, so each game keeps an array of position numbers and a multikey index on `database_id` + `position_keys` + `played_at` + `_id` answers with the newest first, without sorting in memory (`explain` shows `IXSCAN`, no `SORT`).
 
 **Why is the explorer ordered by games and not by win rate?** The product shows what people play. A move with one game and one win would top a win rate list.

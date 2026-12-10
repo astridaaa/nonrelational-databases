@@ -13,7 +13,7 @@ export default function AnalysisBoardArea({ fen, current_ply, last_ply, explorer
         <AnalysisChessboard fen={fen} is_flipped={is_flipped} on_move={on_move} />
       </div>
       <BoardControls current_ply={current_ply} last_ply={last_ply} on_change_ply={on_change_ply} on_flip={() => set_is_flipped(!is_flipped)} />
-      <ExplorerSummary explorer={explorer} current_ply={current_ply} />
+      <ExplorerSummary explorer={explorer} />
     </div>
   );
 }

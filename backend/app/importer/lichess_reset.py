@@ -1,7 +1,7 @@
 from app import trace
 from app.db.mongo_client import database
 from app.db.neo4j_client import neo4j_driver
-from app.importer.game_saver import delete_explorer_cache, import_search_client
+from app.importer.game_saver import delete_database_caches, import_search_client
 from app.importer.lichess_games import DEMO_PLAYER_PREFIX, LICHESS_DATABASE_ID
 
 DELETE_MOVES_QUERY = """
@@ -80,5 +80,5 @@ def reset_lichess_data() -> dict:
     counts = delete_lichess_documents()
     counts.update(delete_lichess_search_documents())
     counts.update(delete_lichess_graph())
-    counts["redis_explorer_cache"] = delete_explorer_cache(LICHESS_DATABASE_ID)
+    counts["redis_cache_keys"] = delete_database_caches(LICHESS_DATABASE_ID)
     return counts

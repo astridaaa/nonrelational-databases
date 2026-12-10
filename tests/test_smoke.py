@@ -1,6 +1,7 @@
 import os
 import uuid
 
+import chess
 import pytest
 import requests
 
@@ -9,6 +10,10 @@ TIMEOUT_SECONDS = 30
 START_FEN = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1"
 EXPLORER_MOVE_LIMIT = 12
 MISSPELLED_OPENING = "sicilain"
+DEEP_PLY = 50
+POSITION_GAMES_PAGE_SIZE = 10
+ITALIAN_ORDER = ["e4", "e5", "Nf3", "Nc6", "Bc4"]
+ITALIAN_OTHER_ORDER = ["Nf3", "Nc6", "e4", "e5", "Bc4"]
 TEST_PASSWORD = "smoke-test-password"
 
 REPORTS = {
@@ -62,6 +67,26 @@ def lichess_game() -> dict:
     return games[0]
 
 
+def build_fen_after(moves: list) -> str:
+    board = chess.Board()
+    for san in moves:
+        board.push_san(san)
+    return board.fen()
+
+
+def read_position_games(fen: str, page_size: int = POSITION_GAMES_PAGE_SIZE) -> dict:
+    parameters = {"fen": fen, "database_id": "lichess", "page_size": page_size}
+    return read_ok_answer("/position-games", parameters)
+
+
+@pytest.fixture(scope="session")
+def long_lichess_game(lichess_game) -> dict:
+    games = read_ok_answer("/games", {"database_id": "lichess", "page_size": 100})["items"]
+    long_games = [game for game in games if game["ply_count"] > DEEP_PLY]
+    assert long_games, f"No game in the newest 100 is longer than {DEEP_PLY} half-moves"
+    return read_ok_answer(f"/games/{long_games[0]['id']}")
+
+
 def test_health_is_ok():
     answer = read_ok_answer("/health")
     assert answer["status"] == "ok", answer
@@ -100,6 +125,57 @@ def test_explorer_start_position(lichess_game):
     assert shown_games == sorted(shown_games, reverse=True)
     assert answer["total_games"] >= sum(shown_games)
     assert answer["total_games"] == answer["white_wins"] + answer["draws"] + answer["black_wins"]
+
+
+def test_explorer_counts_moves_after_move_20(long_lichess_game):
+    moves = long_lichess_game["moves"]
+    answer = read_ok_answer("/openings/explorer", {"fen": build_fen_after(moves[:DEEP_PLY]), "database_id": "lichess"})
+    assert answer["total_games"] >= 1
+    assert moves[DEEP_PLY] in [move["san"] for move in answer["moves"]]
+
+
+def test_position_games_start_position(lichess_game):
+    answer = read_position_games(START_FEN)
+    games_total = read_ok_answer("/games", {"database_id": "lichess", "page_size": 1})["total"]
+    assert answer["total"] == games_total
+    assert len(answer["items"]) == POSITION_GAMES_PAGE_SIZE
+    dates = [game["played_at"] for game in answer["items"]]
+    assert dates == sorted(dates, reverse=True)
+    for game in answer["items"]:
+        assert game["ply"] == 0
+        assert "position_keys" not in game
+        assert "moves" not in game
+
+
+def test_position_games_find_the_game_at_its_ply(long_lichess_game):
+    moves = long_lichess_game["moves"]
+    answer = read_position_games(build_fen_after(moves[:DEEP_PLY]), page_size=100)
+    found = [game for game in answer["items"] if game["id"] == long_lichess_game["id"]]
+    assert len(found) == 1
+    assert found[0]["ply"] <= DEEP_PLY
+    assert build_fen_after(moves[:found[0]["ply"]]).split(" ")[:4] == build_fen_after(moves[:DEEP_PLY]).split(" ")[:4]
+
+
+def test_position_games_are_the_same_for_two_move_orders(lichess_game):
+    first = read_position_games(build_fen_after(ITALIAN_ORDER), page_size=100)
+    second = read_position_games(build_fen_after(ITALIAN_OTHER_ORDER), page_size=100)
+    assert first["total"] > 0
+    assert first == second
+    for game in first["items"]:
+        assert game["ply"] == len(ITALIAN_ORDER)
+
+
+def test_position_games_cache_hit(lichess_game):
+    send_get("/position-games", {"fen": START_FEN, "database_id": "lichess", "page_size": 3})
+    second = send_get("/position-games", {"fen": START_FEN, "database_id": "lichess", "page_size": 3})
+    assert second.headers["X-Cache"] == "HIT"
+    assert "mongo" not in second.headers["X-DB-Trace"]
+
+
+def test_game_answers_never_contain_position_keys(lichess_game):
+    assert "position_keys" not in read_ok_answer(f"/games/{lichess_game['id']}")
+    for game in read_ok_answer("/games", {"page_size": 5})["items"]:
+        assert "position_keys" not in game
 
 
 def test_search_finds_games_despite_a_typo(lichess_game):
@@ -156,6 +232,9 @@ def test_cache_miss_then_hit():
     "path, parameters, expected_status",
     [
         ("/openings/explorer", {"fen": "not a position", "database_id": "lichess"}, 400),
+        ("/position-games", {"fen": "not a position", "database_id": "lichess"}, 400),
+        ("/position-games", {"fen": START_FEN, "database_id": "lichess", "page": 101, "page_size": 100}, 400),
+        ("/position-games", {"fen": START_FEN, "database_id": "no_such_database"}, 404),
         ("/search", {"page": 1000, "page_size": 100}, 400),
         ("/leaderboard", {"speed": "slow"}, 400),
         ("/player-path", {"start_player": "same_name", "end_player": "same_name"}, 400),

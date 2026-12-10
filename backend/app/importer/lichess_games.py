@@ -7,7 +7,7 @@ from app.importer.game_parsing import (
     is_complete_game_text,
     parse_game,
     read_evaluations,
-    read_moves_and_position_keys,
+    read_moves_and_positions,
     read_optional_header,
     read_optional_number,
     read_played_at,
@@ -66,7 +66,7 @@ def build_game_player(headers: chess.pgn.Headers, color_name: str) -> dict:
     }
 
 
-def build_game_document(headers: chess.pgn.Headers, moves: list, evaluations: list) -> dict:
+def build_game_document(headers: chess.pgn.Headers, moves: list, evaluations: list, position_keys: list) -> dict:
     return {
         "_id": find_game_id(headers),
         "database_id": LICHESS_DATABASE_ID,
@@ -81,6 +81,7 @@ def build_game_document(headers: chess.pgn.Headers, moves: list, evaluations: li
         "opening_name": read_optional_header(headers, "Opening"),
         "moves": moves,
         "ply_count": len(moves),
+        "position_keys": position_keys,
         "evaluations": evaluations,
         "accuracy": compute_accuracy(evaluations),
         "view_count": 0,
@@ -93,8 +94,8 @@ def build_lichess_game_record(text: str) -> dict | None:
     game = parse_game(text)
     if game is None or not has_wanted_headers(game.headers):
         return None
-    moves, position_keys = read_moves_and_position_keys(game)
+    moves, position_epds, position_keys = read_moves_and_positions(game)
     if len(moves) < MIN_PLY_COUNT:
         return None
-    document = build_game_document(game.headers, moves, read_evaluations(game))
-    return {"document": document, "opening_steps": build_opening_steps(moves, position_keys)}
+    document = build_game_document(game.headers, moves, read_evaluations(game), position_keys)
+    return {"document": document, "opening_steps": build_opening_steps(moves, position_epds)}

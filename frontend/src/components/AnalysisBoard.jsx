@@ -7,6 +7,7 @@ import AnalysisBoardArea from "./AnalysisBoardArea.jsx";
 import DatabaseSelect from "./DatabaseSelect.jsx";
 import FollowUpList from "./FollowUpList.jsx";
 import MoveList from "./MoveList.jsx";
+import PositionGameList from "./PositionGameList.jsx";
 
 const DEFAULT_DATABASE_ID = "lichess";
 const START_LINE = { moves: [], current_ply: 0 };
@@ -49,6 +50,7 @@ export default function AnalysisBoard() {
         <DatabaseSelect database_id={database_id} on_change={set_database_id} />
         <FollowUpList explorer={explorer} on_play_move={play_move} />
         {line.moves.length > 0 && <MoveList moves={line.moves} current_ply={line.current_ply} last_ply={last_ply} on_change_ply={show_ply} />}
+        <PositionGameList fen={fen} database_id={database_id} open_game_id={null} />
       </div>
     </div>
   );

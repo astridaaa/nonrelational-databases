@@ -5,8 +5,10 @@ from datetime import datetime, timezone
 import chess
 import chess.engine
 import chess.pgn
+import chess.polyglot
 
-OPENING_TREE_PLIES = 40
+SIGNED_64_BIT_LIMIT = 2 ** 63
+UNSIGNED_64_BIT_RANGE = 2 ** 64
 MATE_CENTIPAWNS = 1000
 FINISHED_RESULTS = ("1-0", "0-1", "1/2-1/2")
 UNKNOWN_HEADER_VALUES = ("", "?")
@@ -52,16 +54,36 @@ def read_played_at(headers: chess.pgn.Headers) -> datetime | None:
     return played_at.replace(tzinfo=timezone.utc)
 
 
-def read_moves_and_position_keys(game: chess.pgn.Game) -> tuple[list, list]:
+def compute_position_key(board: chess.Board) -> int:
+    if board.ep_square is not None and not board.has_legal_en_passant():
+        board = board.copy(stack=False)
+        board.ep_square = None
+    key = chess.polyglot.zobrist_hash(board)
+    if key >= SIGNED_64_BIT_LIMIT:
+        return key - UNSIGNED_64_BIT_RANGE
+    return key
+
+
+def build_position_keys_from_moves(moves: list) -> list:
+    board = chess.Board()
+    position_keys = [compute_position_key(board)]
+    for san in moves:
+        board.push_san(san)
+        position_keys.append(compute_position_key(board))
+    return position_keys
+
+
+def read_moves_and_positions(game: chess.pgn.Game) -> tuple[list, list, list]:
     board = game.board()
     moves = []
-    position_keys = [board.epd()]
+    position_epds = [board.epd()]
+    position_keys = [compute_position_key(board)]
     for move in game.mainline_moves():
         moves.append(board.san(move))
         board.push(move)
-        if len(position_keys) <= OPENING_TREE_PLIES:
-            position_keys.append(board.epd())
-    return moves, position_keys
+        position_epds.append(board.epd())
+        position_keys.append(compute_position_key(board))
+    return moves, position_epds, position_keys
 
 
 def convert_to_centipawns(score: chess.engine.Score) -> int:
@@ -82,10 +104,10 @@ def read_evaluations(game: chess.pgn.Game) -> list[int]:
     return evaluations
 
 
-def build_opening_steps(moves: list, position_keys: list) -> list:
+def build_opening_steps(moves: list, position_epds: list) -> list:
     steps = []
-    for ply in range(len(position_keys) - 1):
-        steps.append((position_keys[ply], moves[ply], position_keys[ply + 1]))
+    for ply in range(len(moves)):
+        steps.append((position_epds[ply], moves[ply], position_epds[ply + 1]))
     return steps
 
 
