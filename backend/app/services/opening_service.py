@@ -85,11 +85,11 @@ def find_explorer_answer_with_cache(database_id: str, position_key: str) -> dict
     return answer
 
 
-def explore_position(fen: str, database_id: str, explorer: dict | None, background_tasks: BackgroundTasks) -> dict:
+def explore_position(fen: str, database_id: str, current_user: dict | None, background_tasks: BackgroundTasks) -> dict:
     position_key = read_board_from_fen(fen).epd()
     answer = find_explorer_answer_with_cache(database_id, position_key)
-    explorer_id = None
-    if explorer is not None:
-        explorer_id = explorer["id"]
-    background_tasks.add_task(record_event, "opening_explore", explorer_id, "position", position_key)
+    user_id = None
+    if current_user is not None:
+        user_id = current_user["id"]
+    background_tasks.add_task(record_event, "opening_explore", user_id, "position", position_key)
     return answer

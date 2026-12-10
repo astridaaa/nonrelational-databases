@@ -29,6 +29,6 @@ def get_opening_explorer(
     fen: str,
     database_id: str,
     background_tasks: BackgroundTasks,
-    explorer: dict | None = Depends(get_optional_current_user),
+    current_user: dict | None = Depends(get_optional_current_user),
 ):
-    return opening_service.explore_position(fen, database_id, explorer, background_tasks)
+    return opening_service.explore_position(fen, database_id, current_user, background_tasks)

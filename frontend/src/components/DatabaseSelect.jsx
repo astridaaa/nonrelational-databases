@@ -18,10 +18,21 @@ function load_game_databases(set_game_databases, set_error_message) {
   return load_into_state(send_request, set_game_databases, set_error_message);
 }
 
+function choose_first_when_missing(game_databases, database_id, any_label, on_change) {
+  if (any_label || game_databases.length === 0) {
+    return;
+  }
+  const is_listed = game_databases.some((game_database) => game_database.id === database_id);
+  if (!is_listed) {
+    on_change(game_databases[0].id);
+  }
+}
+
 export default function DatabaseSelect({ database_id, on_change, any_label }) {
   const [game_databases, set_game_databases] = useState([]);
   const [error_message, set_error_message] = useState("");
   useEffect(() => load_game_databases(set_game_databases, set_error_message), []);
+  useEffect(() => choose_first_when_missing(game_databases, database_id, any_label, on_change), [game_databases, database_id, any_label, on_change]);
   return (
     <div className="database_select">
       <label className="inline_field">
