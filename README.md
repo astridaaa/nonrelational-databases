@@ -192,8 +192,6 @@ docs/             documentation
 
 ## More documentation
 
-- [Running it in detail](docs/running.md): demo users, importer options, tests
 - [Architecture](docs/architecture.md)
 - [Data model](docs/data-model.md)
 - [API](docs/api.md)
-- [Presentation plan](docs/presentation.md)
