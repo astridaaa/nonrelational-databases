@@ -1214,3 +1214,93 @@ mark {
   flex-wrap: wrap;
   gap: var(--space-small);
 }
+
+.hood_toggle {
+  position: fixed;
+  right: var(--space-medium);
+  bottom: var(--space-medium);
+  z-index: 30;
+}
+
+.hood_panel {
+  position: fixed;
+  right: var(--space-medium);
+  bottom: 72px;
+  z-index: 30;
+  width: min(520px, calc(100vw - 2 * var(--space-medium)));
+  max-height: 60vh;
+  overflow-y: auto;
+  padding: var(--space-medium);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+.hood_panel h2 {
+  margin: 0 0 var(--space-small);
+  font-size: 1.1rem;
+}
+
+.hood_list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hood_call {
+  padding: var(--space-small) 0;
+  border-top: 1px solid var(--color-border);
+  font-size: 0.85rem;
+}
+
+.hood_call p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-small);
+  margin: 0;
+}
+
+.hood_path {
+  font-family: ui-monospace, Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+
+.database_badge {
+  padding: 0 var(--space-small);
+  border-radius: 999px;
+  color: #ffffff;
+  background: var(--color-muted);
+}
+
+.database_mongo {
+  color: var(--color-text);
+  background: var(--color-mongodb);
+}
+
+.database_neo4j {
+  background: var(--color-neo4j);
+}
+
+.database_redis {
+  background: var(--color-redis);
+}
+
+.database_elasticsearch {
+  color: var(--color-text);
+  background: var(--color-elasticsearch);
+}
+
+.database_stockfish {
+  background: var(--color-stockfish);
+}
+
+.player_path_chain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-small);
+  padding: 0;
+  list-style: none;
+}

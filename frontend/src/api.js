@@ -6,6 +6,8 @@ const SERVER_NOT_REACHABLE_MESSAGE = "The server is not reachable";
 const UNAUTHORIZED_STATUS = 401;
 
 const recent_calls = [];
+const recent_call_listeners = new Set();
+let remembered_call_count = 0;
 
 export function get_saved_token() {
   return localStorage.getItem(TOKEN_STORAGE_KEY);
@@ -23,18 +25,29 @@ export function get_recent_calls() {
   return [...recent_calls];
 }
 
+export function listen_to_recent_calls(on_call) {
+  recent_call_listeners.add(on_call);
+  return () => {
+    recent_call_listeners.delete(on_call);
+  };
+}
+
 function remember_call(method, path, response) {
-  recent_calls.unshift({
+  remembered_call_count += 1;
+  const call = {
+    id: remembered_call_count,
     method: method,
     path: path,
     status: response.status,
     trace: response.headers.get("X-DB-Trace"),
     cache: response.headers.get("X-Cache"),
     milliseconds: Number(response.headers.get("X-Response-Time-Ms")),
-  });
+  };
+  recent_calls.unshift(call);
   if (recent_calls.length > RECENT_CALL_LIMIT) {
     recent_calls.pop();
   }
+  recent_call_listeners.forEach((on_call) => on_call(call));
 }
 
 function build_headers(has_body) {
@@ -330,4 +343,8 @@ export function get_activity_by_group(group_by) {
 
 export function get_game_length_report(group_by) {
   return send_request("GET", `/reports/game-length?${build_query({ group_by: group_by })}`);
+}
+
+export function get_player_path(start_player, end_player) {
+  return send_request("GET", `/player-path?${build_query({ start_player: start_player, end_player: end_player })}`);
 }

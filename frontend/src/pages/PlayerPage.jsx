@@ -5,6 +5,7 @@ import OpeningWinRates from "../components/OpeningWinRates.jsx";
 import PageMessage from "../components/PageMessage.jsx";
 import PlayerGameList from "../components/PlayerGameList.jsx";
 import PlayerOverview from "../components/PlayerOverview.jsx";
+import PlayerPath from "../components/PlayerPath.jsx";
 import RatingHistoryChart from "../components/RatingHistoryChart.jsx";
 import { SPEED_NAMES } from "../formatting.js";
 import { load_while_shown } from "../loading.js";
@@ -56,6 +57,7 @@ export default function PlayerPage({ parameter }) {
         <AccuracyByMonthChart username={player.username} />
       </div>
       <OpeningWinRates username={player.username} />
+      <PlayerPath username={player.username} />
       <PlayerGameList username={player.username} />
     </main>
   );
