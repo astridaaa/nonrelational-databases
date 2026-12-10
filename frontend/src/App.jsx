@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { get_my_profile, get_saved_token } from "./api.js";
 import Header from "./components/Header.jsx";
 import StartupMessage from "./components/StartupMessage.jsx";
+import UnderTheHoodPanel from "./components/UnderTheHoodPanel.jsx";
 import {
   CLUBS_PAGE,
   CLUB_PAGE,
@@ -103,6 +104,7 @@ export default function App() {
     <div className="app">
       <Header current_user={current_user} page_name={page.name} on_logged_out={() => set_current_user(null)} />
       <Page key={`${page.name}/${page.parameter}`} current_user={current_user} parameter={page.parameter} on_logged_in={set_current_user} />
+      <UnderTheHoodPanel />
     </div>
   );
 }

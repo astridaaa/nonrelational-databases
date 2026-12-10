@@ -17,3 +17,15 @@ class PlayerStatisticsResponse(BaseModel):
     average_accuracy: float | None
     games_with_accuracy: int
     average_moves: float | None
+
+
+class PlayerPathStep(BaseModel):
+    first_player: str
+    second_player: str
+    games: int
+
+
+class PlayerPathResponse(BaseModel):
+    players: list[str]
+    steps: list[PlayerPathStep]
+    message: str | None

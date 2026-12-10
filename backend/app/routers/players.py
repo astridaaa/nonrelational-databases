@@ -1,8 +1,8 @@
-from fastapi import APIRouter, Depends, Path
+from fastapi import APIRouter, Depends, Path, Query
 
 from app.models.common import PageSettings
 from app.models.games import GameListResponse
-from app.models.players import PlayerResponse, PlayerStatisticsResponse
+from app.models.players import PlayerPathResponse, PlayerResponse, PlayerStatisticsResponse
 from app.page_settings import get_page_settings
 from app.services import player_service
 
@@ -57,3 +57,22 @@ def list_player_games(
 )
 def get_player_statistics(username: str = Path(max_length=USERNAME_MAX_LENGTH)):
     return player_service.get_player_statistics(username)
+
+
+@router.get(
+    "/player-path",
+    response_model=PlayerPathResponse,
+    summary="Shortest path between two players",
+    description=(
+        "Neo4j `shortestPath` over `PLAYED_AGAINST` (Lichess games, either direction, at most 6 steps), starting "
+        "from the unique `Player.username` (case matters). `players` lists the chain from `start_player` to "
+        "`end_player`, and `steps` gives the number of games between each neighbouring pair. "
+        "If there is no such path, `players` and `steps` are empty and `message` says so. "
+        "The same name twice answers 400, an unknown player 404."
+    ),
+)
+def get_player_path(
+    start_player: str = Query(min_length=1, max_length=USERNAME_MAX_LENGTH),
+    end_player: str = Query(min_length=1, max_length=USERNAME_MAX_LENGTH),
+):
+    return player_service.get_player_path(start_player, end_player)

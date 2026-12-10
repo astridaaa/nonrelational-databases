@@ -3,6 +3,7 @@ from redis.exceptions import RedisError
 
 from app import trace
 from app.db.mongo_client import database
+from app.db.neo4j_client import run_neo4j_query
 from app.db.search_client import search_client
 from app.models.common import SPEED_NAMES, PageSettings
 from app.page_settings import build_page, count_skipped_items
@@ -12,6 +13,16 @@ from app.services.report_service import OUTCOME_NAMES, count_outcomes
 from app.services.search_service import check_search_window
 
 PLAYER_CACHE_SECONDS = 300
+PLAYER_PATH_STEP_LIMIT = 6
+PLAYER_PATH_QUERY = f"""
+MATCH path = shortestPath((a:Player {{username: $start_player}})-[:PLAYED_AGAINST*..{PLAYER_PATH_STEP_LIMIT}]-(b:Player {{username: $end_player}}))
+RETURN [node IN nodes(path) | node.username] AS usernames,
+       [pair IN relationships(path) | pair.games] AS step_games
+"""
+FIND_PLAYERS_QUERY = """
+MATCH (player:Player) WHERE player.username IN $usernames
+RETURN player.username AS username
+"""
 NEWEST_PLAYER_GAMES_FIRST = [
     {"played_at": {"order": "desc", "missing": "_last"}},
     {"game_id": {"order": "desc"}},
@@ -117,3 +128,30 @@ def get_player_statistics(username: str) -> dict:
     answer = find_player_statistics(username)
     save_answer_to_cache(cache_key, answer, PLAYER_CACHE_SECONDS)
     return answer
+
+
+def check_players_exist(usernames: list[str]) -> None:
+    records = run_neo4j_query(FIND_PLAYERS_QUERY, {"usernames": usernames})
+    found_usernames = [record["username"] for record in records]
+    for username in usernames:
+        if username not in found_usernames:
+            raise HTTPException(status_code=404, detail=f"Player not found: {username}")
+
+
+def build_player_path(usernames: list[str], step_games: list[int]) -> dict:
+    steps = []
+    for index, games in enumerate(step_games):
+        steps.append({"first_player": usernames[index], "second_player": usernames[index + 1], "games": games})
+    return {"players": usernames, "steps": steps, "message": None}
+
+
+def get_player_path(start_player: str, end_player: str) -> dict:
+    if start_player == end_player:
+        raise HTTPException(status_code=400, detail="Choose two different players")
+    parameters = {"start_player": start_player, "end_player": end_player}
+    records = run_neo4j_query(PLAYER_PATH_QUERY, parameters)
+    if records:
+        return build_player_path(records[0]["usernames"], records[0]["step_games"])
+    check_players_exist([start_player, end_player])
+    message = f"No path of at most {PLAYER_PATH_STEP_LIMIT} steps between {start_player} and {end_player}"
+    return {"players": [], "steps": [], "message": message}
