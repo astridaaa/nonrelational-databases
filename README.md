@@ -13,7 +13,17 @@ docker compose up -d --build
 
 To log in as a demo user, fill the demo data first (see below), then log in as `anna` with the password `chessgraph-demo`.
 
-Pages:
+## Updating after a pull
+
+If a pull adds or changes frontend packages (`frontend/package.json`), rebuild the frontend with a new `node_modules` volume:
+
+```
+docker compose up -d --build -V frontend
+```
+
+A plain `docker compose up -d --build` keeps the old `node_modules` volume, so the new packages are missing and the frontend fails to start.
+
+## Pages
 
 - Login: log in or register.
 - Games and game page: the demo games; a game page replays the moves (Left and Right arrow keys, Home and End), shows the Stockfish evaluation and the notes with comments and likes.
@@ -36,17 +46,17 @@ Without `--reset` the script only adds what is missing, so running it twice chan
 
 Every demo user has the development password `chessgraph-demo`.
 
-| User | Shows |
-|---|---|
-| `anna` | The author. Has a note with each comment policy on the Morphy Opera game (`demo_game_01`), owns the Caro-Kann Club, has 4 incoming friend requests. |
-| `boris` | Anna's friend: may comment on her everyone, friends and friends of friends notes. |
-| `clara` | Boris's friend, not Anna's: may comment on Anna's friends of friends note, refused on the friends note. Has friend suggestions and Boris as mutual friend with Anna. |
-| `dmitri` | A stranger to all three: refused on every note of Anna except the everyone note. |
-| `lukas` | Owner of the public club Vilnius Blitz Night, whose club leaderboard ranks 5 members. |
-| `piotr` | Owner of the private club Masters Analysis Circle. |
-| `marta` | Has 5 friends and moderates Vilnius Blitz Night. |
-| `noah` | Invited to the Caro-Kann Club and waiting for Anna to accept his friend request. |
-| `felix` | Linked to the player `demo_player_07`, top of the Vilnius Blitz Night blitz leaderboard. |
+| User     | Shows                                                                                                                                                                |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `anna`   | The author. Has a note with each comment policy on the Morphy Opera game (`demo_game_01`), owns the Caro-Kann Club, has 4 incoming friend requests.                  |
+| `boris`  | Anna's friend: may comment on her everyone, friends and friends of friends notes.                                                                                    |
+| `clara`  | Boris's friend, not Anna's: may comment on Anna's friends of friends note, refused on the friends note. Has friend suggestions and Boris as mutual friend with Anna. |
+| `dmitri` | A stranger to all three: refused on every note of Anna except the everyone note.                                                                                     |
+| `lukas`  | Owner of the public club Vilnius Blitz Night, whose club leaderboard ranks 5 members.                                                                                |
+| `piotr`  | Owner of the private club Masters Analysis Circle.                                                                                                                   |
+| `marta`  | Has 5 friends and moderates Vilnius Blitz Night.                                                                                                                     |
+| `noah`   | Invited to the Caro-Kann Club and waiting for Anna to accept his friend request.                                                                                     |
+| `felix`  | Linked to the player `demo_player_07`, top of the Vilnius Blitz Night blitz leaderboard.                                                                             |
 
 ## Demo events
 
