@@ -10,6 +10,7 @@ docker compose up -d --build
 
 - App: http://localhost:5173
 - API documentation (Swagger): http://localhost:8000/docs
+- Project documents: [architecture](docs/architecture.md), [data model](docs/data-model.md), [API](docs/api.md), [presentation](docs/presentation.md)
 
 To log in as a demo user, fill the demo data first (see below), then log in as `anna` with the password `chessgraph-demo`.
 
@@ -93,3 +94,14 @@ docker compose run --rm importer --reset
 - Running it again adds only games that are not in MongoDB yet, so nothing is counted twice.
 - `--reset` first deletes all Lichess data (games, players, their search documents, the Lichess opening graph and `PLAYED_AGAINST`) and then imports again. The demo data is never touched. `docker compose run --rm -e IMPORT_GAME_LIMIT=0 importer --reset` only deletes.
 - The importer uses the backend image, so rebuild the backend (`docker compose up -d --build backend`) after changing the code.
+
+## Smoke tests
+
+Start the stack, then run the tests in their own small container (nothing is installed on the laptop):
+
+```
+docker compose up -d --build
+docker compose run --rm --build tests
+```
+
+The tests in `tests/` call the running API (`http://localhost:8000/api/v1`, reached as `http://backend:8000/api/v1` inside Compose). Tests that need Lichess games, including the reports, are skipped until the Lichess import has run. Each run registers one new user named `smoke_...` and records a few events, and these stay in the databases.
