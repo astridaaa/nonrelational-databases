@@ -25,7 +25,7 @@ function format_centipawns(centipawns) {
   return centipawns > 0 ? `+${pawns}` : pawns;
 }
 
-function format_evaluation(status, centipawns, mate_in, side_to_move) {
+export function format_evaluation(status, centipawns, mate_in, side_to_move) {
   if (status === "loading") {
     return "...";
   }

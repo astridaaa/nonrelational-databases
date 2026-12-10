@@ -11,7 +11,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 
 from app import settings, trace
 from app.db import neo4j_client, search_client
-from app.routers import accounts, clubs, engine, friends, games, health, leaderboard, notes
+from app.routers import accounts, clubs, engine, friends, game_databases, games, health, leaderboard, notes, openings
 
 neo4j_client.create_neo4j_constraints()
 search_client.create_search_indexes()
@@ -107,6 +107,8 @@ all_routers = [
     clubs.router,
     leaderboard.router,
     engine.router,
+    game_databases.router,
+    openings.router,
 ]
 for router in all_routers:
     app.include_router(router, prefix=settings.API_PREFIX)

@@ -127,6 +127,14 @@ export function get_engine_evaluation(fen) {
   return send_request("GET", `/engine/evaluation?${build_query({ fen: fen })}`);
 }
 
+export function list_game_databases() {
+  return send_request("GET", "/game-databases");
+}
+
+export function get_opening_explorer(fen, database_id) {
+  return send_request("GET", `/openings/explorer?${build_query({ fen: fen, database_id: database_id })}`);
+}
+
 export function list_game_notes(game_id, page, page_size) {
   const query = build_page_query(page, page_size);
   return send_request("GET", build_id_path("/games", game_id, `/notes?${query}`));
