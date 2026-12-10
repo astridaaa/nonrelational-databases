@@ -24,6 +24,8 @@ from app.routers import (
     leaderboard,
     notes,
     openings,
+    players,
+    reports,
     search,
 )
 
@@ -130,6 +132,8 @@ all_routers = [
     game_databases.router,
     openings.router,
     search.router,
+    players.router,
+    reports.router,
 ]
 for router in all_routers:
     app.include_router(router, prefix=settings.API_PREFIX)

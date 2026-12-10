@@ -1137,3 +1137,70 @@ mark {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.player_page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-large);
+}
+
+.player_page h1 {
+  margin-bottom: 0;
+}
+
+.player_page .game_facts {
+  margin-bottom: var(--space-medium);
+}
+
+.player_charts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-large);
+}
+
+.chart_controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-medium);
+  margin-bottom: var(--space-medium);
+}
+
+.stats_table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.stats_table th,
+.stats_table td {
+  padding: var(--space-small);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+
+.stats_table th {
+  font-size: 0.9rem;
+  color: var(--color-muted);
+}
+
+.stats_table th.number_cell,
+.stats_table td.number_cell {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.player_name {
+  font-weight: 700;
+}
+
+@media (max-width: 800px) {
+  .player_charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stats_table th,
+  .stats_table td {
+    padding: 4px;
+  }
+}

@@ -1,3 +1,5 @@
+import { PLAYER_PAGE, build_page_hash } from "../navigation.js";
+
 export default function LeaderboardTable({ entries, empty_text, has_username }) {
   if (entries === null) {
     return <p className="muted">Loading...</p>;
@@ -15,7 +17,7 @@ export default function LeaderboardTable({ entries, empty_text, has_username }) 
           <tr key={entry.rank}>
             <td>{entry.rank}</td>
             {has_username && <td>@{entry.username}</td>}
-            <td>{entry.player_username}</td>
+            <td><a href={build_page_hash(PLAYER_PAGE, entry.player_username)}>{entry.player_username}</a></td>
             <td className="rating_cell">{entry.rating}</td>
           </tr>
         ))}

@@ -1,4 +1,5 @@
 import { SPEED_NAMES, format_count } from "../formatting.js";
+import { PLAYER_PAGE, build_page_hash } from "../navigation.js";
 import HighlightedText from "./HighlightedText.jsx";
 
 function format_ratings(ratings) {
@@ -9,7 +10,9 @@ function format_ratings(ratings) {
 export default function PlayerSearchRow({ player }) {
   return (
     <li className="search_row">
-      <strong><HighlightedText text={player.username} highlights={player.highlights} field_name="username" /></strong>
+      <a className="player_name" href={build_page_hash(PLAYER_PAGE, player.username)}>
+        <HighlightedText text={player.username} highlights={player.highlights} field_name="username" />
+      </a>
       <span className="search_detail">
         {format_ratings(player.ratings)} · {format_count(player.games_count, "game", "games")}
       </span>
