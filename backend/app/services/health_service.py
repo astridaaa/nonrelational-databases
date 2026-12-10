@@ -6,6 +6,7 @@ from app import trace
 from app.db.mongo_client import database
 from app.db.neo4j_client import neo4j_driver
 from app.db.redis_client import redis_client
+from app.db.search_client import search_client
 
 
 def is_mongo_reachable() -> bool:
@@ -35,6 +36,11 @@ def is_neo4j_reachable() -> bool:
     return True
 
 
+def is_elasticsearch_reachable() -> bool:
+    with trace.measure_database_call("elasticsearch"):
+        return search_client.ping()
+
+
 def describe_status(is_reachable: bool) -> str:
     if is_reachable:
         return "ok"
@@ -45,10 +51,12 @@ def check_databases() -> dict:
     is_mongo_ok = is_mongo_reachable()
     is_redis_ok = is_redis_reachable()
     is_neo4j_ok = is_neo4j_reachable()
-    are_all_ok = is_mongo_ok and is_redis_ok and is_neo4j_ok
+    is_elasticsearch_ok = is_elasticsearch_reachable()
+    are_all_ok = is_mongo_ok and is_redis_ok and is_neo4j_ok and is_elasticsearch_ok
     return {
         "status": describe_status(are_all_ok),
         "mongo": describe_status(is_mongo_ok),
         "redis": describe_status(is_redis_ok),
         "neo4j": describe_status(is_neo4j_ok),
+        "elasticsearch": describe_status(is_elasticsearch_ok),
     }

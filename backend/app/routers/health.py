@@ -10,7 +10,7 @@ router = APIRouter(tags=["Health"])
     "/health",
     response_model=HealthResponse,
     summary="Check that the backend and its databases are running",
-    description="Pings MongoDB, Redis and Neo4j. Answers 200 when all are reachable, and 503 when any of them is down.",
+    description="Pings MongoDB, Redis, Neo4j and Elasticsearch. Answers 200 when all are reachable, and 503 when any of them is down.",
     responses={503: {"model": HealthResponse, "description": "At least one database is down"}},
 )
 def get_health(response: Response):
